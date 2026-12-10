@@ -1,0 +1,4269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A cozy gingerbread village — a Factory Guildmas build.">
+<title>Gingerbread Village — A Factory Guildmas build</title>
+<style>
+  /* ============================================================
+     Gingerbread Village — core structure
+     Palette lives in :root so theming is a one-stop change.
+     ============================================================ */
+  :root {
+    /* Gingerbread browns */
+    --gingerbread-dark: #8b4513;
+    --gingerbread: #a0522d;
+    --gingerbread-light: #c97b4a;
+    --gingerbread-deep: #6d3410;
+
+    /* Chocolate */
+    --chocolate: #5a2d0c;
+    --chocolate-dark: #3e1c05;
+
+    /* Candy colors */
+    --candy-red: #d42b2b;
+    --candy-red-soft: #e85a5a;
+    --candy-white: #fffdf7;
+    --gumdrop-green: #3e9e4f;
+    --gumdrop-purple: #9b59b6;
+    --gumdrop-orange: #f39c12;
+    --gumdrop-pink: #ff7fa5;
+
+    /* Snow & cream */
+    --cream-bg: #fff8f0;
+    --snow: #ffffff;
+    --snow-shadow: #dfeaf2;
+    --icing: #fffdf7;
+
+    /* Twilight sky */
+    --sky-top: #1c2a4a;
+    --sky-mid: #3d4d7a;
+    --sky-low: #7a6a9e;
+    --sky-horizon: #e8a87c;
+    --star-light: #fff9e0;
+
+    /* Text */
+    --text-dark: #4a2c14;
+    --text-warm: #7a4a21;
+
+    /* Sizing */
+    --scene-max-width: 1080px;
+    --house-width: 150px;
+    --house-height: 170px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--cream-bg);
+    color: var(--text-dark);
+    font-family: "Segoe UI", "Trebuchet MS", Verdana, system-ui, sans-serif;
+    line-height: 1.5;
+  }
+
+  /* ============ Header ============ */
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1.5rem;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 1.2rem + 4vw, 3.4rem);
+    color: var(--gingerbread-dark);
+    letter-spacing: 0.02em;
+    text-shadow:
+      2px 2px 0 var(--icing),
+      3px 3px 0 rgba(139, 69, 19, 0.18);
+    text-wrap: balance;
+  }
+
+  header .subtitle {
+    margin: 0.4rem 0 0;
+    font-size: clamp(0.95rem, 0.85rem + 0.6vw, 1.2rem);
+    color: var(--text-warm);
+    font-style: italic;
+  }
+
+  /* Candy-cane divider under the header */
+  header::after {
+    content: "";
+    display: block;
+    width: min(420px, 70%);
+    height: 10px;
+    margin: 1.4rem auto 0;
+    border-radius: 6px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--candy-red) 0 14px,
+      var(--candy-white) 14px 28px
+    );
+    box-shadow: 0 2px 4px rgba(139, 69, 19, 0.2);
+  }
+
+  /* ============ Village scene ============ */
+  .village-scene {
+    position: relative;
+    max-width: var(--scene-max-width);
+    margin: 1.5rem auto 0;
+    height: clamp(380px, 52vw, 480px);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow:
+      0 12px 32px rgba(74, 44, 20, 0.22),
+      inset 0 0 0 6px rgba(255, 253, 247, 0.55);
+    /* Twilight-sky gradient */
+    background: linear-gradient(
+      to bottom,
+      var(--sky-top) 0%,
+      var(--sky-mid) 34%,
+      var(--sky-low) 62%,
+      var(--sky-horizon) 88%,
+      var(--sky-horizon) 100%
+    );
+  }
+
+  /* ---------- Sky layer ---------- */
+  .sky {
+    position: absolute;
+    inset: 0 0 30% 0;
+    pointer-events: none;
+  }
+
+  /* A soft glowing moon */
+  .sky::before {
+    content: "";
+    position: absolute;
+    top: 9%;
+    right: 12%;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 38% 35%,
+      #fffdf2 0%,
+      #f7ecd0 55%,
+      #e8d9b0 100%
+    );
+    box-shadow:
+      0 0 24px 8px rgba(255, 249, 224, 0.35),
+      0 0 70px 26px rgba(255, 249, 224, 0.14);
+  }
+
+  /* Twinkling stars — opacity/transform only, compositor-friendly.
+     Opted in only when the user has no reduced-motion preference. */
+  .star {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--star-light);
+    box-shadow: 0 0 8px 2px rgba(255, 249, 224, 0.8);
+  }
+
+  .star::after {
+    /* four-point sparkle cross */
+    content: "";
+    position: absolute;
+    inset: -4px;
+    background:
+      linear-gradient(to bottom, transparent 42%, var(--star-light) 42% 58%, transparent 58%),
+      linear-gradient(to right, transparent 42%, var(--star-light) 42% 58%, transparent 58%);
+    opacity: 0.5;
+    border-radius: 50%;
+  }
+
+  .star-1 { top: 14%; left: 12%; }
+  .star-2 { top: 26%; left: 34%; width: 4px; height: 4px; }
+  .star-3 { top: 10%; left: 55%; width: 5px; height: 5px; }
+  .star-4 { top: 30%; left: 74%; width: 4px; height: 4px; }
+  .star-5 { top: 18%; left: 88%; width: 5px; height: 5px; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50%      { opacity: 1;    transform: scale(1.15); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .star-1 { animation: twinkle 2.8s ease-in-out infinite; }
+    .star-2 { animation: twinkle 3.6s ease-in-out 0.7s infinite; }
+    .star-3 { animation: twinkle 3.1s ease-in-out 1.3s infinite; }
+    .star-4 { animation: twinkle 4s ease-in-out 0.4s infinite; }
+    .star-5 { animation: twinkle 3.4s ease-in-out 1.9s infinite; }
+  }
+
+  /* ---------- Snowy ground ---------- */
+  .ground {
+    position: absolute;
+    left: -4%;
+    right: -4%;
+    bottom: -12px;
+    height: 34%;
+    background: linear-gradient(to bottom, var(--snow) 0%, var(--snow-shadow) 100%);
+    /* Bumpy, hand-drawn top edge */
+    border-radius: 48% 52% 0 0 / 26% 30% 0 0;
+    box-shadow: 0 -6px 14px rgba(255, 255, 255, 0.35);
+  }
+
+  /* Extra snow drift bumps */
+  .ground::before,
+  .ground::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: var(--snow);
+  }
+
+  .ground::before {
+    width: 34%;
+    height: 46%;
+    top: -22%;
+    left: 8%;
+  }
+
+  .ground::after {
+    width: 28%;
+    height: 40%;
+    top: -18%;
+    right: 10%;
+  }
+
+  /* ---------- Houses row ---------- */
+  .houses-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(10px, 2.5vw, 30px);
+    padding: 0 clamp(8px, 3vw, 40px);
+    z-index: 2;
+  }
+
+  .house {
+    position: relative;
+    width: var(--house-width);
+    height: var(--house-height);
+    flex: 0 1 var(--house-width);
+    min-width: 104px;
+    filter: drop-shadow(0 8px 10px rgba(40, 20, 60, 0.35));
+  }
+
+  /* Hand-drawn feel: slight rotations and vertical offsets */
+  .house[data-house="1"] { transform: rotate(-2.4deg) translateY(6px); }
+  .house[data-house="2"] { transform: rotate(1.6deg)  translateY(-10px); }
+  .house[data-house="3"] { transform: rotate(-1.1deg) translateY(2px); }
+  .house[data-house="4"] { transform: rotate(2.2deg)  translateY(-6px); }
+  .house[data-house="5"] { transform: rotate(-1.8deg) translateY(8px); }
+
+  /*
+    Placeholder body — the house-detail agent styles this element
+    (and may add ::before/::after roof etc. inside their own CSS).
+    A soft gingerbread tint is applied here only so empty slots are
+    visible during integration; the detail agent may override freely.
+  */
+  .house-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    background: linear-gradient(
+      to bottom,
+      var(--gingerbread-light) 0%,
+      var(--gingerbread) 60%,
+      var(--gingerbread-dark) 100%
+    );
+    opacity: 0.9;
+  }
+
+  /* ============================================================
+     House detailing — five distinct gingerbread houses, pure CSS.
+     Shared recipes (.roof-*, .window, .door, .drips, .chimney ...)
+     use percentage sizing so everything scales with the house box.
+     The wall gradient stays transparent above each house's
+     --wall-top so child roof shapes form the silhouette.
+     ============================================================ */
+  .house .house-body {
+    --wall-top: 32%;
+    overflow: visible;
+    opacity: 1;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent var(--wall-top),
+      var(--gingerbread-light) var(--wall-top),
+      var(--gingerbread) calc(var(--wall-top) + 32%),
+      var(--gingerbread-dark) 100%
+    );
+  }
+
+  /* ---------- Shared piece: glowing cross-pane window ---------- */
+  .house .window {
+    position: absolute;
+    width: 16%;
+    aspect-ratio: 1;
+    border-radius: 2px;
+    border: 2.5px solid var(--icing);
+    background:
+      linear-gradient(to right,
+        transparent calc(50% - 1px), var(--icing) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(to bottom,
+        transparent calc(50% - 1px), var(--icing) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+      radial-gradient(circle at 50% 58%, #ffe9a8 0%, #ffd977 52%, #f0ad3d 100%);
+    box-shadow:
+      0 0 7px 2px rgba(255, 208, 110, 0.5),
+      0 0 16px 5px rgba(255, 190, 80, 0.22);
+  }
+
+  .house .window.round {
+    border-radius: 50%;
+  }
+
+  .house .window.attic {
+    width: 13%;
+  }
+
+  /* ---------- Shared piece: candy door with rounded top ---------- */
+  .house .door {
+    position: absolute;
+    bottom: 0;
+    width: 20%;
+    height: 29%;
+    border-radius: 999px 999px 3px 3px;
+    border: 2.5px solid var(--icing);
+    border-bottom: none;
+    background: linear-gradient(to bottom, var(--candy-red-soft) 0%, var(--candy-red) 60%, #b02020 100%);
+    box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  .house .door::after {
+    /* tiny icing doorknob */
+    content: "";
+    position: absolute;
+    top: 54%;
+    right: 13%;
+    width: 20%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--icing);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  .house .door.choco {
+    background: linear-gradient(to bottom, var(--chocolate) 0%, var(--chocolate-dark) 100%);
+  }
+
+  .house .door.tall {
+    width: 18%;
+    height: 33%;
+  }
+
+  /* ---------- Shared piece: dripping icing rows (roof edge + base) ---------- */
+  .house .drips {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8%;
+  }
+
+  .house .drips::before,
+  .house .drips::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat-x;
+    background-position: top left;
+  }
+
+  /* bumpy icing line hugging the edge */
+  .house .drips::before {
+    background-image: radial-gradient(circle at 50% 0%, var(--icing) 66%, transparent 70%);
+    background-size: 11% 82%;
+  }
+
+  /* fewer, longer rounded drips hanging lower */
+  .house .drips::after {
+    background-image: radial-gradient(circle at 50% 0%, var(--icing) 63%, transparent 68%);
+    background-size: 17.5% 100%;
+    background-position: top 5% left 6%;
+    opacity: 0.97;
+  }
+
+  .house .drips.roof-drips {
+    top: calc(var(--wall-top) - 1%);
+    z-index: 2;
+    filter: drop-shadow(0 2px 1px rgba(109, 52, 16, 0.28));
+  }
+
+  .house .drips.base-drips {
+    bottom: -1px;
+    z-index: 2;
+  }
+
+  /* ---------- Shared piece: candy-cane chimney with smoke curl ---------- */
+  .house .chimney {
+    position: absolute;
+    width: 10%;
+    height: 13%;
+    border-radius: 3px 3px 0 0;
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--candy-red) 0 5px,
+      var(--candy-white) 5px 10px
+    );
+    box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.18);
+  }
+
+  .house .chimney::before {
+    /* snow cap on the chimney */
+    content: "";
+    position: absolute;
+    top: -9%;
+    left: -16%;
+    width: 132%;
+    height: 24%;
+    border-radius: 45% 55% 50% 50% / 100% 100% 40% 40%;
+    background: var(--snow);
+  }
+
+  .house .chimney::after {
+    /* soft smoke curl rising and drifting away */
+    content: "";
+    position: absolute;
+    bottom: 108%;
+    left: 22%;
+    width: 72%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 68%);
+    box-shadow:
+      -8px -16px 6px -2px rgba(255, 255, 255, 0.38),
+      5px -32px 8px -3px rgba(255, 255, 255, 0.2);
+    opacity: 0.8;
+    transform-origin: 50% 100%;
+  }
+
+  /* ---------- Shared piece: snowy roofs ---------- */
+  .house .roof-snow {
+    position: absolute;
+    bottom: calc(100% - var(--wall-top) + 1%);
+    left: 0;
+    width: 100%;
+    height: 27%;
+    border-radius: 100% 100% 0 0;
+    background: linear-gradient(to bottom, var(--snow) 0%, var(--icing) 55%, var(--snow-shadow) 100%);
+    box-shadow: inset 0 -6px 8px rgba(223, 234, 242, 0.9);
+  }
+
+  .house .roof-triangle {
+    position: absolute;
+    bottom: calc(100% - var(--wall-top) + 1%);
+    left: -6%;
+    width: 112%;
+    aspect-ratio: 2.75;
+    clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+    background: linear-gradient(to bottom, var(--icing) 0%, var(--snow-shadow) 100%);
+  }
+
+  /* snow clumped along the sloping roof edges */
+  .house .roof-edge {
+    position: absolute;
+    bottom: calc(100% - var(--wall-top));
+    width: 58%;
+    height: 22%;
+    background-repeat: repeat-x;
+    background-position: bottom left;
+    background-image: radial-gradient(circle at 50% 100%, var(--icing) 64%, transparent 68%);
+    background-size: 16% 68%;
+    pointer-events: none;
+  }
+
+  .house .roof-edge.edge-l {
+    left: -7%;
+    transform-origin: 100% 100%;
+    transform: rotate(-21deg);
+  }
+
+  .house .roof-edge.edge-r {
+    right: -7%;
+    transform-origin: 0% 100%;
+    transform: rotate(21deg);
+  }
+
+  /* ---------- Shared piece: peppermint swirl candy ---------- */
+  .house .peppermint {
+    position: absolute;
+    width: 15%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      var(--candy-red) 0deg 28deg,
+      var(--candy-white) 28deg 56deg
+    );
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 43, 43, 0.35),
+      0 2px 3px rgba(40, 20, 60, 0.28);
+  }
+
+  .house .peppermint::after {
+    /* pearly candy center */
+    content: "";
+    position: absolute;
+    inset: 33%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, var(--candy-white) 0%, #f3d9d9 100%);
+  }
+
+  /* ---------- Shared piece: gumdrop bushes ---------- */
+  .house .bush {
+    position: absolute;
+    bottom: -2%;
+    width: 16%;
+    height: 10%;
+    border-radius: 50% 50% 46% 46% / 80% 80% 24% 24%;
+    box-shadow:
+      inset -2px -3px 4px rgba(0, 0, 0, 0.18),
+      inset 2px 3px 4px rgba(255, 255, 255, 0.5);
+    z-index: 3;
+  }
+
+  .house .bush::after {
+    /* sugar sparkle */
+    content: "";
+    position: absolute;
+    top: 18%;
+    left: 24%;
+    width: 16%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .house .bush.green  { background: var(--gumdrop-green); }
+  .house .bush.pink   { background: var(--gumdrop-pink); }
+  .house .bush.orange { background: var(--gumdrop-orange); }
+  .house .bush.purple { background: var(--gumdrop-purple); }
+
+  /* ---------- Shared piece: wreath with berries + bow ---------- */
+  .house .wreath {
+    position: absolute;
+    width: 20%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      transparent 41%,
+      #2e7d3a 43% 60%,
+      transparent 62%);
+    box-shadow: 0 0 0 1px rgba(46, 125, 60, 0.55);
+  }
+
+  .house .wreath::before {
+    /* three red berries on the ring */
+    content: "";
+    position: absolute;
+    top: 8%;
+    left: 44%;
+    width: 13%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--candy-red);
+    box-shadow:
+      -9px 12px 0 var(--candy-red),
+      9px 12px 0 var(--candy-red);
+  }
+
+  .house .wreath::after {
+    /* little red bow at the bottom */
+    content: "";
+    position: absolute;
+    bottom: -4%;
+    left: 28%;
+    width: 44%;
+    height: 20%;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--candy-red);
+    box-shadow: inset 0 -2px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  /* ---------- Shared piece: dotted icing trim ---------- */
+  .house .icing-trim {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    top: calc(var(--wall-top) + 13%);
+    height: 4px;
+    background-image: radial-gradient(circle at 50% 50%, var(--icing) 0 1.7px, transparent 2.2px);
+    background-size: 10px 4px;
+    background-repeat: repeat-x;
+    opacity: 0.9;
+  }
+
+  /* ---------- Shared piece: icing window awning with drip dots ---------- */
+  .house .awning {
+    position: absolute;
+    width: 23%;
+    height: 4%;
+    border-radius: 6px 6px 0 0;
+    background: var(--icing);
+  }
+
+  .house .awning::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 4%;
+    right: 4%;
+    height: 130%;
+    background-image: radial-gradient(circle at 50% 0%, var(--icing) 62%, transparent 68%);
+    background-size: 26% 100%;
+    background-repeat: repeat-x;
+  }
+
+  /* ---------- Shared piece: icing snowflake ---------- */
+  .house .snowflake {
+    position: absolute;
+    width: 12%;
+    aspect-ratio: 1;
+    opacity: 0.92;
+    filter: drop-shadow(0 1px 1px rgba(109, 52, 16, 0.4));
+  }
+
+  .house .snowflake::before,
+  .house .snowflake::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, transparent 42%, var(--icing) 42% 58%, transparent 58%),
+      linear-gradient(to right, transparent 42%, var(--icing) 42% 58%, transparent 58%);
+  }
+
+  .house .snowflake::after {
+    transform: rotate(45deg) scale(0.68);
+  }
+
+  /* ---------- Warm window flicker (compositor-only opacity) ---------- */
+  @keyframes window-flicker {
+    0%, 100% { opacity: 1; }
+    35%      { opacity: 0.84; }
+    52%      { opacity: 0.95; }
+    74%      { opacity: 0.88; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .house .window {
+      animation: window-flicker 4.8s ease-in-out infinite;
+    }
+
+    .house[data-house="2"] .window,
+    .house[data-house="4"] .window {
+      animation-duration: 5.7s;
+      animation-delay: 0.9s;
+    }
+
+    .house[data-house="5"] .window {
+      animation-duration: 5.2s;
+      animation-delay: 1.7s;
+    }
+  }
+
+  @keyframes smoke-curl {
+    0%   { transform: translateY(0) scale(1);        opacity: 0.75; }
+    50%  { transform: translateY(-5px) scale(1.12);  opacity: 0.5; }
+    100% { transform: translateY(0) scale(1);        opacity: 0.75; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .house .chimney::after {
+      animation: smoke-curl 4.4s ease-in-out infinite;
+    }
+  }
+
+  /* ============================================================
+     House 1 — classic cottage: candy-red gable roof with snowy
+     slopes, peppermint on the peak, chimney with smoke, round
+     attic window, two glowing windows, centered red door.
+     ============================================================ */
+  .house[data-house="1"] .house-body {
+    --wall-top: 40%;
+  }
+
+  /* red roof slab clipped to a triangle; ::after = painted edges */
+  .house[data-house="1"] .house-body::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - var(--wall-top));
+    left: -7%;
+    width: 114%;
+    aspect-ratio: 2.8;
+    clip-path: polygon(1% 100%, 50% 0%, 99% 100%);
+    background: linear-gradient(to bottom, var(--candy-red-soft) 0%, var(--candy-red) 55%, #a01f1f 100%);
+    box-shadow: inset 0 -5px 8px rgba(0, 0, 0, 0.22);
+  }
+
+  .house[data-house="1"] .w1 { left: 13%; top: 58%; }
+  .house[data-house="1"] .w2 { right: 13%; top: 58%; }
+  .house[data-house="1"] .w3 { left: 43.5%; top: 42%; }
+
+  .house[data-house="1"] .door {
+    left: 40%;
+  }
+
+  .house[data-house="1"] .chimney {
+    right: 15%;
+    top: 17%;
+    transform: rotate(2deg);
+  }
+
+  .house[data-house="1"] .peppermint {
+    left: 42.5%;
+    top: -3%;
+    z-index: 4;
+  }
+
+  /* ============================================================
+     House 2 — snowy-domed cottage: big curved snow roof,
+     candy-red band, three windows, off-center chocolate door,
+     gumdrop bushes and a red bow.
+     ============================================================ */
+  .house[data-house="2"] .house-body {
+    --wall-top: 30%;
+  }
+
+  /* candy-red band between the snow dome and the wall */
+  .house[data-house="2"] .house-body::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--wall-top) - 3.5%);
+    left: 0;
+    right: 0;
+    height: 5%;
+    border-radius: 4px;
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--candy-red) 0 7px,
+      var(--candy-red-soft) 7px 14px
+    );
+    box-shadow: 0 1px 2px rgba(109, 52, 16, 0.35);
+    z-index: 1;
+  }
+
+  .house[data-house="2"] .w1 { left: 10%; top: 55%; }
+  .house[data-house="2"] .w2 { right: 24%; top: 55%; }
+  .house[data-house="2"] .w3 { right: 10%; top: 76%; width: 13%; }
+
+  .house[data-house="2"] .door {
+    left: 31%;
+  }
+
+  .house[data-house="2"] .b1 { left: 0; }
+  .house[data-house="2"] .b2 { right: 0; width: 13%; }
+
+  /* little red bow tucked under the dome */
+  .house[data-house="2"] .house-body::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--wall-top) - 8%);
+    left: 42%;
+    width: 16%;
+    height: 5%;
+    z-index: 2;
+    background:
+      radial-gradient(circle at 50% 50%, var(--candy-red) 0 22%, transparent 24%),
+      conic-gradient(from 200deg at 30% 50%, transparent 0deg, var(--candy-red) 30deg 90deg, transparent 110deg),
+      conic-gradient(from -20deg at 70% 50%, transparent 0deg, var(--candy-red) 30deg 90deg, transparent 110deg);
+  }
+
+  /* ============================================================
+     House 3 — tall snowy townhouse: steep icing roof, attic
+     roundel, heart-shaped icing above the door, tall chocolate
+     door, icing trim line, purple + green bushes.
+     ============================================================ */
+  .house[data-house="3"] .house-body {
+    --wall-top: 26%;
+  }
+
+  .house[data-house="3"] .w1 { left: 43.5%; top: 8%; }
+  .house[data-house="3"] .w2 { left: 12%; top: 46%; }
+  .house[data-house="3"] .w3 { right: 12%; top: 46%; }
+  .house[data-house="3"] .w4 { right: 12%; top: 72%; }
+
+  .house[data-house="3"] .door {
+    left: 17%;
+  }
+
+  .house[data-house="3"] .chimney {
+    left: 9%;
+    top: 0.5%;
+    transform: rotate(-3deg);
+  }
+
+  .house[data-house="3"] .b1 { right: 0; }
+  .house[data-house="3"] .b2 { left: 0; width: 12%; }
+
+  /* heart-shaped icing above the door */
+  .house[data-house="3"] .heart {
+    position: absolute;
+    left: 22%;
+    top: 49%;
+    width: 9%;
+    aspect-ratio: 1;
+    z-index: 2;
+    background:
+      radial-gradient(circle at 30% 30%, var(--icing) 0 30%, transparent 32%),
+      radial-gradient(circle at 70% 30%, var(--icing) 0 30%, transparent 32%);
+  }
+
+  .house[data-house="3"] .heart::before {
+    content: "";
+    position: absolute;
+    left: 17%;
+    top: 11%;
+    width: 66%;
+    height: 66%;
+    background: var(--icing);
+    transform: rotate(45deg);
+    border-radius: 0 0 24% 0;
+  }
+
+  /* ============================================================
+     House 4 — grand frosted hall: wide snowy triangle roof,
+     thick eave drips, wreath over the door, awning-topped windows,
+     flanking gumdrops, snow-capped side chimney.
+     ============================================================ */
+  .house[data-house="4"] .house-body {
+    --wall-top: 38%;
+  }
+
+  .house[data-house="4"] .w1 { left: 10%; top: 62%; }
+  .house[data-house="4"] .w2 { right: 10%; top: 62%; }
+  .house[data-house="4"] .w3 { left: 44.5%; top: 18%; width: 11%; }
+
+  .house[data-house="4"] .a1 { left: 6.5%; top: 57%; z-index: 2; }
+  .house[data-house="4"] .a2 { right: 6.5%; top: 57%; z-index: 2; }
+
+  .house[data-house="4"] .door {
+    left: 40%;
+    width: 21%;
+    height: 31%;
+  }
+
+  .house[data-house="4"] .wreath {
+    left: 40.5%;
+    top: 43%;
+    z-index: 2;
+  }
+
+  .house[data-house="4"] .chimney {
+    right: 6%;
+    top: 13%;
+    transform: rotate(3deg);
+  }
+
+  .house[data-house="4"] .b1 { left: 0; }
+  .house[data-house="4"] .b2 { right: 0; }
+
+  /* ============================================================
+     House 5 — cozy cottage: low icing roofline with big drips,
+     sugar-snowflake icing, tiny pink-shuttered window, red door,
+     snowy side chimney and a pink peppermint marker.
+     ============================================================ */
+  .house[data-house="5"] .house-body {
+    --wall-top: 30%;
+  }
+
+  /* low icing roof slab following the drip edge */
+  .house[data-house="5"] .house-body::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% - var(--wall-top) - 1%);
+    left: -4%;
+    width: 108%;
+    height: 8%;
+    border-radius: 60% 60% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(to bottom, var(--snow) 0%, var(--icing) 70%, var(--snow-shadow) 100%);
+    box-shadow: inset 0 -3px 5px rgba(223, 234, 242, 0.9);
+  }
+
+  .house[data-house="5"] .w1 { left: 14%; top: 52%; }
+
+  .house[data-house="5"] .door {
+    left: 55%;
+  }
+
+  .house[data-house="5"] .chimney {
+    left: 8%;
+    top: 2%;
+    transform: rotate(-2deg);
+  }
+
+  .house[data-house="5"] .snowflake {
+    left: 33%;
+    top: 38%;
+  }
+
+  /* pink peppermint swirled with white instead of red */
+  .house[data-house="5"] .peppermint {
+    left: 44%;
+    top: -6%;
+    width: 13%;
+    z-index: 4;
+    background: repeating-conic-gradient(
+      var(--gumdrop-pink) 0deg 30deg,
+      var(--candy-white) 30deg 60deg
+    );
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 127, 165, 0.4),
+      0 2px 3px rgba(40, 20, 60, 0.28);
+  }
+
+  /* pink shutters hugging the little window */
+  .house[data-house="5"] .shutter {
+    position: absolute;
+    top: 52.5%;
+    width: 4.5%;
+    height: 14%;
+    border-radius: 2px;
+    background: var(--gumdrop-pink);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+  }
+
+  .house[data-house="5"] .s1 { left: 8.5%; }
+  .house[data-house="5"] .s2 { left: 31%; }
+
+  /* ---------- Candy decorations layer ---------- */
+  .candy-decorations {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Striped candy cane — straight stick with a hooked top */
+  .candy-cane {
+    position: absolute;
+    width: 16px;
+    height: 64px;
+    border-radius: 8px 8px 4px 4px;
+    background: repeating-linear-gradient(
+      -55deg,
+      var(--candy-red) 0 8px,
+      var(--candy-white) 8px 16px
+    );
+    box-shadow: 2px 3px 5px rgba(40, 20, 60, 0.3);
+  }
+
+  .candy-cane::before {
+    /* the hook */
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 0;
+    width: 28px;
+    height: 26px;
+    border: 15px solid transparent;
+    border-radius: 50% 50% 0 0;
+    border-top: none;
+    background:
+      repeating-linear-gradient(
+        -55deg,
+        var(--candy-red) 0 8px,
+        var(--candy-white) 8px 16px
+      );
+    -webkit-mask:
+      radial-gradient(circle at 50% 100%, transparent 9px, black 10px);
+    mask:
+      radial-gradient(circle at 50% 100%, transparent 9px, black 10px);
+    clip-path: inset(0 0 42% 0);
+  }
+
+  .candy-cane-1 { bottom: 13%; left: 4%;  transform: rotate(-8deg); }
+  .candy-cane-2 { bottom: 15%; right: 5%; transform: rotate(7deg) scale(0.9); }
+
+  /* Gumdrops — soft domed circles with a sugary sparkle */
+  .gumdrop {
+    position: absolute;
+    width: 34px;
+    height: 28px;
+    border-radius: 50% 50% 46% 46% / 78% 78% 26% 26%;
+    box-shadow:
+      inset -3px -4px 6px rgba(0, 0, 0, 0.16),
+      inset 3px 4px 5px rgba(255, 255, 255, 0.45),
+      2px 3px 5px rgba(40, 20, 60, 0.28);
+  }
+
+  .gumdrop::after {
+    content: "";
+    position: absolute;
+    top: 16%;
+    left: 22%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .gumdrop-1 { bottom: 10.5%; left: 12%;  background: var(--gumdrop-green);  transform: rotate(-6deg); }
+  .gumdrop-2 { bottom: 9%;    left: 19%;  background: var(--gumdrop-pink);   transform: rotate(4deg) scale(0.85); }
+  .gumdrop-3 { bottom: 11%;   right: 14%; background: var(--gumdrop-purple); transform: rotate(5deg); }
+  .gumdrop-4 { bottom: 8.5%;  right: 22%; background: var(--gumdrop-orange); transform: rotate(-5deg) scale(0.8); }
+
+  /* ---------- Falling snow layer (populated by the game JS) ---------- */
+  .snow-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     The Naughty List — detective game layer
+     Warm gingerbread aesthetic, reusing the root palette.
+     ============================================================ */
+
+  .nl-portrait {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+    display: inline-block;
+    box-shadow:
+      inset -3px -5px 6px rgba(62, 28, 5, 0.35),
+      inset 3px 4px 6px rgba(255, 253, 247, 0.35),
+      0 3px 6px rgba(40, 20, 60, 0.28);
+    background:
+      radial-gradient(circle at 32% 38%, var(--chocolate-dark) 0 4.5%, transparent 6%),
+      radial-gradient(circle at 68% 38%, var(--chocolate-dark) 0 4.5%, transparent 6%),
+      radial-gradient(circle at 50% 56%, var(--candy-red-soft) 0 3.6%, transparent 5%),
+      radial-gradient(ellipse 16% 7% at 50% 72%, var(--chocolate-dark) 0 92%, transparent 100%),
+      radial-gradient(circle at 38% 32%, var(--gingerbread-light) 0%, transparent 42%),
+      linear-gradient(to bottom, var(--gingerbread-light) 0%, var(--gingerbread) 58%, var(--gingerbread-dark) 100%);
+  }
+
+  /* ---------- Night-replay visual state on the scene ---------- */
+  .village-scene.nl-night .house .window {
+    transition: filter 0.45s ease, opacity 0.45s ease;
+  }
+
+  .village-scene.nl-night .house.nl-window-dark .window {
+    filter: brightness(0.4) saturate(0.3) hue-rotate(180deg);
+    opacity: 0.55;
+    animation: none;
+    box-shadow: 0 0 3px 1px rgba(120, 140, 190, 0.2);
+  }
+
+  .village-scene.nl-night .house.nl-no-smoke .chimney::after {
+    opacity: 0 !important;
+    animation: none;
+  }
+
+  /* When the player is not actively scrubbing, houses return to full
+     cozy glow — the night state only lives on the scene during replay. */
+
+  .nl-silhouette {
+    position: absolute;
+    width: 34px;
+    height: 54px;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0.94;
+    /* snow-lit rim: a faint cold glow separates the shape from dark walls */
+    filter:
+      drop-shadow(0 0 3px rgba(190, 210, 255, 0.55))
+      drop-shadow(0 3px 4px rgba(10, 8, 30, 0.5));
+    will-change: transform;
+  }
+
+  .nl-silhouette .nl-sil-body {
+    position: absolute;
+    inset: 0;
+  }
+
+  .nl-silhouette .nl-sil-body::before {
+    /* round head */
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 46%;
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: #241a38;
+  }
+
+  .nl-silhouette .nl-sil-body::after {
+    /* bundled-up body */
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 76%;
+    height: 76%;
+    transform: translateX(-50%);
+    border-radius: 46% 46% 40% 40% / 30% 30% 24% 24%;
+    background: linear-gradient(to bottom, #2c2145 0%, #1d1530 100%);
+  }
+
+  .nl-silhouette .nl-sil-scarf {
+    position: absolute;
+    top: 22%;
+    left: 50%;
+    width: 62%;
+    height: 12%;
+    transform: translateX(-50%) rotate(-4deg);
+    border-radius: 4px;
+    background: var(--candy-red);
+    box-shadow: 0 1px 2px rgba(10, 8, 30, 0.4);
+    z-index: 1;
+  }
+
+  .nl-silhouette.nl-slipping {
+    opacity: 0.45;
+    filter: blur(1px) drop-shadow(0 3px 4px rgba(10, 8, 30, 0.4));
+  }
+
+  /* ---------- Investigation hotspots over the scene ---------- */
+  .nl-hotspot {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border-radius: 50%;
+    border: 2.5px solid var(--icing);
+    cursor: pointer;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--candy-white);
+    background: radial-gradient(circle at 38% 32%, rgba(232, 90, 90, 0.95) 0%, rgba(212, 43, 43, 0.95) 70%);
+    box-shadow:
+      0 0 0 4px rgba(255, 253, 247, 0.28),
+      0 4px 10px rgba(40, 20, 60, 0.45);
+    transition: transform 0.15s ease;
+    padding: 0;
+    font-family: inherit;
+  }
+
+  .nl-hotspot:hover,
+  .nl-hotspot:focus-visible {
+    transform: scale(1.14);
+  }
+
+  .nl-hotspot:focus-visible {
+    outline: 3px solid var(--star-light);
+    outline-offset: 2px;
+  }
+
+  .nl-hotspot.nl-found {
+    color: var(--icing);
+    background: radial-gradient(circle at 38% 32%, rgba(62, 158, 79, 0.92) 0%, rgba(38, 110, 52, 0.92) 70%);
+    border-color: rgba(255, 253, 247, 0.75);
+    box-shadow: 0 0 0 4px rgba(255, 253, 247, 0.16), 0 3px 7px rgba(40, 20, 60, 0.35);
+    font-size: 17px;
+    transform: scale(0.86);
+    animation: none;
+  }
+
+  @keyframes nl-hotspot-pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(255, 253, 247, 0.28), 0 4px 10px rgba(40, 20, 60, 0.45); }
+    50%      { box-shadow: 0 0 0 9px rgba(255, 253, 247, 0.12), 0 4px 12px rgba(40, 20, 60, 0.5); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nl-hotspot:not(.nl-found) { animation: nl-hotspot-pulse 2.2s ease-in-out infinite; }
+  }
+
+  /* ---------- Snowburst celebration particles ---------- */
+  .nl-burst {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    z-index: 8;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Intro overlay & modal cards ---------- */
+  /* Overlay is page-level (fixed) so tall cards — accusation picker,
+     resolution — are never clipped by the scene's rounded frame. */
+  .nl-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(28, 42, 74, 0.5);
+    backdrop-filter: blur(2px);
+    overflow-y: auto;
+  }
+
+  .nl-overlay[hidden] { display: none; }
+
+  .nl-card {
+    max-width: min(520px, 92%);
+    max-height: 92%;
+    overflow-y: auto;
+    padding: 1.6rem clamp(1.1rem, 3.5vw, 2.2rem) 1.8rem;
+    text-align: center;
+    color: var(--text-dark);
+    background: linear-gradient(to bottom, var(--candy-white) 0%, var(--cream-bg) 100%);
+    border: 3px solid var(--gingerbread-light);
+    border-radius: 20px;
+    box-shadow:
+      0 14px 36px rgba(20, 12, 40, 0.5),
+      inset 0 0 0 4px rgba(255, 253, 247, 0.6);
+  }
+
+  .nl-card h2 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 1.1rem + 2.4vw, 2.2rem);
+    color: var(--gingerbread-dark);
+    text-shadow: 1px 1px 0 var(--icing);
+    text-wrap: balance;
+  }
+
+  .nl-card .nl-flavor {
+    margin: 0.3rem 0 1rem;
+    font-style: italic;
+    color: var(--text-warm);
+    font-size: 0.98rem;
+  }
+
+  .nl-card p.nl-story {
+    margin: 0.5rem 0;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  /* ---------- Buttons ---------- */
+  .nl-btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.6rem 1.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--candy-white);
+    background: linear-gradient(to bottom, var(--candy-red-soft), var(--candy-red));
+    border-radius: 999px;
+    box-shadow: 0 4px 0 #a01f1f, 0 6px 10px rgba(139, 69, 19, 0.3);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .nl-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #a01f1f, 0 8px 14px rgba(139, 69, 19, 0.32);
+  }
+
+  .nl-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #a01f1f, 0 4px 8px rgba(139, 69, 19, 0.3);
+  }
+
+  .nl-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .nl-btn:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 3px;
+  }
+
+  .nl-btn.nl-btn-secondary {
+    background: linear-gradient(to bottom, var(--gingerbread-light), var(--gingerbread));
+    box-shadow: 0 4px 0 var(--gingerbread-deep), 0 6px 10px rgba(139, 69, 19, 0.3);
+  }
+
+  .nl-btn.nl-btn-secondary:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--gingerbread-deep), 0 8px 14px rgba(139, 69, 19, 0.32);
+  }
+
+  .nl-btn.nl-btn-secondary:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--gingerbread-deep), 0 4px 8px rgba(139, 69, 19, 0.3);
+  }
+
+  .nl-btn.nl-btn-ghost {
+    background: transparent;
+    color: var(--gingerbread-dark);
+    border: 2px solid var(--gingerbread-light);
+    box-shadow: none;
+    padding: 0.5rem 1.15rem;
+  }
+
+  .nl-btn.nl-btn-small {
+    padding: 0.35rem 0.95rem;
+    font-size: 0.88rem;
+  }
+
+  /* ---------- Game area panel ---------- */
+  .game-area {
+    max-width: var(--scene-max-width);
+    margin: 2.5rem auto 0;
+    padding: 1.4rem clamp(0.9rem, 3.5vw, 2rem) 2rem;
+    background: var(--candy-white);
+    border: 3px solid var(--gingerbread-light);
+    border-radius: 22px;
+    box-shadow: 0 8px 22px rgba(139, 69, 19, 0.14);
+    text-align: center;
+    position: relative;
+  }
+
+  .game-area h2 {
+    margin: 0 0 0.8rem;
+    font-size: clamp(1.3rem, 1.05rem + 1.5vw, 1.9rem);
+    color: var(--gingerbread-dark);
+    text-wrap: balance;
+  }
+
+  .nl-loading-note {
+    padding: 2.2rem 1rem;
+    font-style: italic;
+    color: var(--text-warm);
+    font-size: 1.05rem;
+  }
+
+  /* ---------- Tab bar ---------- */
+  .nl-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .nl-tab {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.97rem;
+    font-weight: 700;
+    padding: 0.55rem 1.15rem;
+    color: var(--text-warm);
+    background: var(--cream-bg);
+    border: 2px solid var(--gingerbread-light);
+    border-radius: 999px;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  }
+
+  .nl-tab:hover { transform: translateY(-1px); }
+
+  .nl-tab[aria-selected="true"] {
+    color: var(--candy-white);
+    background: linear-gradient(to bottom, var(--gingerbread-light), var(--gingerbread));
+    border-color: var(--gingerbread-dark);
+    box-shadow: 0 3px 8px rgba(139, 69, 19, 0.3);
+  }
+
+  .nl-tab:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 2px;
+  }
+
+  .nl-tab .nl-tab-badge {
+    display: inline-block;
+    min-width: 1.35em;
+    margin-left: 0.35em;
+    padding: 0 0.3em;
+    border-radius: 999px;
+    font-size: 0.8em;
+    background: var(--candy-red);
+    color: var(--candy-white);
+  }
+
+  .nl-tab[aria-selected="true"] .nl-tab-badge {
+    background: var(--candy-white);
+    color: var(--candy-red);
+  }
+
+  .nl-panel[hidden] { display: none; }
+
+  .nl-panel {
+    text-align: left;
+    animation: none;
+  }
+
+  @keyframes nl-panel-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nl-panel.nl-panel-fresh { animation: nl-panel-in 0.25s ease-out; }
+  }
+
+  /* ---------- Meters (hourglass charges, question charges) ---------- */
+  .nl-meter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.4rem 0 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-warm);
+  }
+
+  .nl-pips {
+    display: inline-flex;
+    gap: 5px;
+  }
+
+  .nl-pip {
+    width: 17px;
+    height: 17px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: linear-gradient(to bottom, #ffd977, #f0ad3d);
+    border: 2px solid var(--icing);
+    box-shadow: 0 1px 3px rgba(139, 69, 19, 0.4), inset 0 -2px 3px rgba(160, 90, 20, 0.45);
+  }
+
+  .nl-pip.nl-pip-spent {
+    background: linear-gradient(to bottom, #d8cbb8, #bfae97);
+    opacity: 0.45;
+    box-shadow: none;
+  }
+
+  .nl-hint-line {
+    margin: 0.1rem 0 0.9rem;
+    text-align: center;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--text-warm);
+  }
+
+  /* ---------- Rewatch-the-night panel ---------- */
+  .nl-timeline-wrap {
+    margin: 0.6rem auto 0.4rem;
+    max-width: 640px;
+  }
+
+  .nl-timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-warm);
+    margin-bottom: 2px;
+    padding: 0 2px;
+  }
+
+  .nl-scrubber {
+    width: 100%;
+    appearance: none;
+    height: 14px;
+    border-radius: 999px;
+    background:
+      repeating-linear-gradient(to right,
+        var(--gingerbread-light) 0 2px,
+        transparent 2px calc(20% - 1px)),
+      linear-gradient(to bottom, var(--sky-mid), var(--sky-low));
+    border: 2px solid var(--gingerbread);
+    cursor: pointer;
+  }
+
+  .nl-scrubber::-webkit-slider-thumb {
+    appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid var(--icing);
+    background: radial-gradient(circle at 38% 32%, #fffdf2 0%, #f7ecd0 55%, #e8d9b0 100%);
+    box-shadow: 0 0 10px 3px rgba(255, 249, 224, 0.55), 0 2px 5px rgba(20, 12, 40, 0.5);
+    cursor: grab;
+  }
+
+  .nl-scrubber::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--icing);
+    background: radial-gradient(circle at 38% 32%, #fffdf2 0%, #f7ecd0 55%, #e8d9b0 100%);
+    box-shadow: 0 0 10px 3px rgba(255, 249, 224, 0.55), 0 2px 5px rgba(20, 12, 40, 0.5);
+    cursor: grab;
+  }
+
+  .nl-scrubber:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 3px;
+  }
+
+  .nl-scrubber:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .nl-slot-readout {
+    text-align: center;
+    font-size: 1.02rem;
+    color: var(--gingerbread-dark);
+    margin: 0.5rem 0 0.2rem;
+    min-height: 1.5em;
+  }
+
+  .nl-slot-readout strong { font-variant-numeric: tabular-nums; }
+
+  .nl-replay-controls {
+    display: flex;
+    justify-content: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin: 0.7rem 0 0.3rem;
+  }
+
+  /* ---------- Evidence panel ---------- */
+  .nl-evidence-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+  }
+
+  .nl-evidence-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-style: italic;
+    color: var(--text-warm);
+    padding: 1.4rem 0.5rem;
+  }
+
+  .nl-evidence-card {
+    text-align: left;
+    padding: 0.8rem 0.95rem;
+    border-radius: 14px;
+    border: 2px solid var(--gingerbread-light);
+    background: linear-gradient(to bottom, var(--cream-bg), #fdf3e3);
+    box-shadow: 0 3px 8px rgba(139, 69, 19, 0.15);
+  }
+
+  .nl-evidence-card .nl-ev-type {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--candy-white);
+    background: var(--gingerbread);
+    border-radius: 999px;
+    padding: 0.12rem 0.6rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .nl-evidence-card .nl-ev-title {
+    margin: 0.15rem 0 0.3rem;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--gingerbread-dark);
+  }
+
+  .nl-evidence-card .nl-ev-flavor {
+    margin: 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text-warm);
+  }
+
+  .nl-evidence-card .nl-ev-location {
+    margin-top: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--candy-red);
+  }
+
+  /* ---------- Interrogation panel ---------- */
+  .nl-interro-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .nl-suspect-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .nl-suspect-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.42rem 0.6rem;
+    border-radius: 14px;
+    border: 2px solid var(--gingerbread-light);
+    background: var(--cream-bg);
+    text-align: left;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .nl-suspect-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 9px rgba(139, 69, 19, 0.22);
+  }
+
+  .nl-suspect-btn:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 2px;
+  }
+
+  .nl-suspect-btn[aria-pressed="true"] {
+    border-color: var(--gingerbread-dark);
+    background: linear-gradient(to bottom, #fdf3e3, #f7e6cb);
+    box-shadow: 0 4px 10px rgba(139, 69, 19, 0.25);
+  }
+
+  .nl-suspect-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .nl-suspect-btn .nl-portrait {
+    width: 42px;
+    flex: 0 0 42px;
+  }
+
+  .nl-suspect-btn .nl-suspect-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+    line-height: 1.15;
+  }
+
+  .nl-suspect-btn .nl-suspect-house {
+    font-size: 0.78rem;
+    color: var(--text-warm);
+  }
+
+  .nl-dialogue {
+    min-height: 240px;
+    border: 2px dashed var(--gingerbread-light);
+    border-radius: 16px;
+    padding: 1rem 1.1rem;
+    background: linear-gradient(to bottom, #fffdf9, var(--cream-bg));
+  }
+
+  .nl-dialogue-empty {
+    text-align: center;
+    font-style: italic;
+    color: var(--text-warm);
+    padding: 3rem 0.5rem;
+  }
+
+  .nl-dialogue-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .nl-dialogue-head .nl-portrait {
+    width: 58px;
+    flex: 0 0 58px;
+  }
+
+  .nl-dialogue-head .nl-persona {
+    margin: 0.1rem 0 0;
+    font-size: 0.87rem;
+    font-style: italic;
+    color: var(--text-warm);
+  }
+
+  .nl-dialogue-head h3 {
+    margin: 0;
+    color: var(--gingerbread-dark);
+    font-size: 1.15rem;
+  }
+
+  .nl-statement-bubble {
+    position: relative;
+    margin: 0.7rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 14px 14px 14px 4px;
+    background: var(--candy-white);
+    border: 2px solid var(--gingerbread-light);
+    box-shadow: 0 2px 6px rgba(139, 69, 19, 0.12);
+    font-size: 0.99rem;
+    line-height: 1.5;
+  }
+
+  .nl-statement-bubble .nl-statement-n {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-warm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .nl-dialogue-actions {
+    margin-top: 0.9rem;
+    text-align: center;
+  }
+
+  /* ---------- Notebook ---------- */
+  .nl-notebook {
+    max-width: var(--scene-max-width);
+    margin: 1.4rem auto 0;
+    padding: 1rem clamp(0.9rem, 3.5vw, 1.6rem) 1.4rem;
+    background: linear-gradient(to bottom, #fbf1dc, #f5e7cb);
+    border: 3px solid var(--gingerbread);
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(139, 69, 19, 0.18);
+  }
+
+  .nl-notebook-title {
+    margin: 0 0 0.7rem;
+    text-align: center;
+    font-size: 1.3rem;
+    color: var(--gingerbread-dark);
+  }
+
+  @media (max-width: 720px) {
+    /* mobile already carries the title in the collapse toggle */
+    .nl-notebook-title { display: none; }
+  }
+
+  .nl-notebook-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .nl-notebook h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1rem;
+    color: var(--gingerbread-dark);
+    border-bottom: 2px dashed var(--gingerbread-light);
+    padding-bottom: 0.25rem;
+  }
+
+  .nl-note-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .nl-note-list li {
+    padding: 0.3rem 0.1rem;
+    border-bottom: 1px dotted rgba(160, 82, 45, 0.35);
+  }
+
+  .nl-note-list li:last-child { border-bottom: none; }
+
+  .nl-note-empty {
+    font-style: italic;
+    color: var(--text-warm);
+    font-size: 0.88rem;
+  }
+
+  .nl-suspect-marks {
+    grid-column: 1 / -1;
+  }
+
+  .nl-mark-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+
+  .nl-mark-btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    border: 2px solid var(--gingerbread-light);
+    background: var(--candy-white);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .nl-mark-btn:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 2px;
+  }
+
+  .nl-mark-btn .nl-portrait {
+    width: 30px;
+    flex: 0 0 30px;
+  }
+
+  .nl-mark-btn .nl-mark-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(160, 82, 45, 0.4);
+    background: transparent;
+  }
+
+  .nl-mark-btn[data-mark="cleared"] {
+    border-color: var(--gumdrop-green);
+    background: #eefaf0;
+  }
+
+  .nl-mark-btn[data-mark="cleared"] .nl-mark-dot {
+    background: var(--gumdrop-green);
+    border-color: #2c7a3a;
+  }
+
+  .nl-mark-btn[data-mark="suspicious"] {
+    border-color: var(--candy-red);
+    background: #fdeeee;
+  }
+
+  .nl-mark-btn[data-mark="suspicious"] .nl-mark-dot {
+    background: var(--candy-red);
+    border-color: #a01f1f;
+  }
+
+  .nl-notebook-toggle {
+    display: none;
+  }
+
+  /* ---------- Accuse row ---------- */
+  .nl-accuse-row {
+    margin-top: 1.3rem;
+    text-align: center;
+  }
+
+  .nl-btn-accuse {
+    font-size: 1.12rem;
+    padding: 0.75rem 2.4rem;
+  }
+
+  .nl-accuse-warning {
+    margin: 0.55rem 0 0;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--text-warm);
+  }
+
+  /* ---------- Accusation picker & resolution ---------- */
+  .nl-accuse-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0;
+  }
+
+  .nl-accuse-choice {
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    border: 2.5px solid var(--gingerbread-light);
+    border-radius: 16px;
+    background: var(--cream-bg);
+    padding: 0.6rem 0.3rem 0.55rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+  }
+
+  .nl-accuse-choice:hover {
+    transform: translateY(-2px);
+    border-color: var(--candy-red);
+    box-shadow: 0 6px 14px rgba(139, 69, 19, 0.28);
+  }
+
+  .nl-accuse-choice:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 2px;
+  }
+
+  .nl-accuse-choice .nl-portrait {
+    width: 52px;
+  }
+
+  .nl-accuse-choice span {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .nl-resolution-mood {
+    font-size: 2.1rem;
+    margin: 0.2rem 0 0.1rem;
+  }
+
+  .nl-proofchain {
+    text-align: left;
+    margin: 0.9rem 0 0.4rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: linear-gradient(to bottom, #fdf3e3, #f7ead2);
+    border: 2px dashed var(--gingerbread-light);
+  }
+
+  .nl-proofchain h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    color: var(--gingerbread-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .nl-proofchain ol {
+    margin: 0;
+    padding-left: 1.3rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .nl-proofchain li { margin-bottom: 0.3rem; }
+
+  .nl-herring-note {
+    margin: 0.8rem 0 0.3rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: #f3ecfd;
+    border: 2px solid var(--gumdrop-purple);
+    font-size: 0.9rem;
+    font-style: italic;
+    color: #5b3b8a;
+    text-align: left;
+  }
+
+  .nl-resolution-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-top: 1.1rem;
+  }
+
+  /* ---------- Sound toggle ---------- */
+  .nl-sound-toggle {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    z-index: 3;
+    appearance: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1.05rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--gingerbread-light);
+    background: var(--cream-bg);
+    box-shadow: 0 2px 6px rgba(139, 69, 19, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .nl-sound-toggle:focus-visible {
+    outline: 3px solid var(--gingerbread-dark);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Live region is visually hidden ---------- */
+  .nl-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 720px) {
+    .game-area {
+      margin-inline: 0.6rem;
+    }
+
+    .nl-interro-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .nl-suspect-list {
+      flex-direction: row;
+      overflow-x: auto;
+      padding-bottom: 0.3rem;
+    }
+
+    .nl-suspect-btn {
+      flex: 0 0 auto;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.5rem 0.55rem;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .nl-suspect-btn .nl-suspect-house { display: none; }
+
+    .nl-notebook {
+      margin-inline: 0.6rem;
+    }
+
+    .nl-notebook-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .nl-note-list { max-height: 150px; }
+
+    .nl-timeline-labels { font-size: 0.72rem; }
+
+    .nl-silhouette { width: 24px; height: 38px; }
+  }
+
+  /* Notebook as collapsible bottom sheet on mobile */
+  @media (max-width: 720px) {
+    .nl-notebook {
+      position: relative;
+    }
+
+    .nl-notebook.nl-collapsed .nl-notebook-body {
+      display: none;
+    }
+
+    .nl-notebook-toggle {
+      display: block;
+      width: 100%;
+      appearance: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gingerbread-dark);
+      background: none;
+      border: none;
+      padding: 0.3rem 0;
+      text-align: center;
+    }
+
+    .nl-notebook-toggle:focus-visible {
+      outline: 3px solid var(--gingerbread-dark);
+      outline-offset: 2px;
+    }
+
+    .nl-notebook-toggle .nl-toggle-arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .nl-notebook.nl-collapsed .nl-toggle-arrow {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (min-width: 721px) {
+    .nl-notebook-toggle { display: none; }
+  }
+
+  /* Typewriter caret */
+  .nl-type-caret::after {
+    content: "\258C";
+    color: var(--gingerbread);
+    animation: nl-caret-blink 0.8s step-end infinite;
+  }
+
+  @keyframes nl-caret-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nl-type-caret::after { content: none; }
+  }
+
+  /* ============ Footer ============ */
+  footer {
+    margin-top: 3rem;
+    padding: 1.6rem 1rem 2.2rem;
+    text-align: center;
+    color: var(--candy-white);
+    background: linear-gradient(to bottom, var(--gingerbread) 0%, var(--gingerbread-deep) 100%);
+    font-size: 0.95rem;
+  }
+
+  footer p {
+    margin: 0.25rem 0;
+  }
+
+  footer .hearts {
+    letter-spacing: 0.35em;
+    color: var(--candy-red-soft);
+  }
+
+  /* ============ Responsive adjustments ============ */
+  @media (max-width: 720px) {
+    .village-scene {
+      height: clamp(430px, 90vw, 560px);
+      margin-inline: 0.6rem;
+    }
+
+    .house {
+      min-width: 88px;
+      height: 130px;
+    }
+
+    /* Calm the rotations a bit when houses wrap onto multiple rows */
+    .house[data-house="1"] { transform: rotate(-1.6deg) translateY(3px); }
+    .house[data-house="2"] { transform: rotate(1.1deg)  translateY(-5px); }
+    .house[data-house="3"] { transform: rotate(-0.8deg) translateY(1px); }
+    .house[data-house="4"] { transform: rotate(1.5deg)  translateY(-3px); }
+    .house[data-house="5"] { transform: rotate(-1.2deg) translateY(4px); }
+
+    /* House detailing scales down gently on small screens */
+    .house .window { border-width: 2px; }
+    .house .door   { border-width: 2px; }
+    .house[data-house="1"] .peppermint { left: 41%; }
+    .house[data-house="3"] .heart      { left: 19.5%; }
+
+    .game-area {
+      margin-inline: 0.6rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>Gingerbread Village</h1>
+    <p class="subtitle">A Factory Guildmas build</p>
+  </header>
+
+  <main>
+    <!-- ============ The visual village ============ -->
+    <section class="village-scene" aria-label="A snowy gingerbread village scene at twilight — the heart of the mystery">
+
+      <!-- Sky: moon + twinkling stars -->
+      <div class="sky" aria-hidden="true">
+        <span class="star star-1"></span>
+        <span class="star star-2"></span>
+        <span class="star star-3"></span>
+        <span class="star star-4"></span>
+        <span class="star star-5"></span>
+      </div>
+
+      <!-- Snowy ground with a bumpy top edge -->
+      <div class="ground" aria-hidden="true"></div>
+
+      <!-- Houses: interior detail is added by the house-detail agent.
+           Each slot carries only the .house-body placeholder. -->
+      <div class="houses-row">
+        <div class="house" data-house="1"><div class="house-body">
+          <div class="roof-edge edge-l"></div>
+          <div class="roof-edge edge-r"></div>
+          <div class="peppermint"></div>
+          <div class="chimney"></div>
+          <div class="drips roof-drips"></div>
+          <div class="window round attic w3"></div>
+          <div class="window w1"></div>
+          <div class="window w2"></div>
+          <div class="door"></div>
+          <div class="drips base-drips"></div>
+        </div></div>
+        <div class="house" data-house="2"><div class="house-body">
+          <div class="roof-snow"></div>
+          <div class="drips roof-drips"></div>
+          <div class="window w1"></div>
+          <div class="window w2"></div>
+          <div class="window round w3"></div>
+          <div class="door choco"></div>
+          <div class="bush green b1"></div>
+          <div class="bush pink b2"></div>
+        </div></div>
+        <div class="house" data-house="3"><div class="house-body">
+          <div class="roof-triangle"></div>
+          <div class="chimney"></div>
+          <div class="drips roof-drips"></div>
+          <div class="icing-trim"></div>
+          <div class="window round attic w1"></div>
+          <div class="window w2"></div>
+          <div class="window w3"></div>
+          <div class="window round w4"></div>
+          <div class="heart"></div>
+          <div class="door choco tall"></div>
+          <div class="bush purple b1"></div>
+          <div class="bush green b2"></div>
+        </div></div>
+        <div class="house" data-house="4"><div class="house-body">
+          <div class="roof-triangle"></div>
+          <div class="chimney"></div>
+          <div class="drips roof-drips"></div>
+          <div class="window round attic w3"></div>
+          <div class="awning a1"></div>
+          <div class="awning a2"></div>
+          <div class="window w1"></div>
+          <div class="window w2"></div>
+          <div class="wreath"></div>
+          <div class="door"></div>
+          <div class="bush orange b1"></div>
+          <div class="bush green b2"></div>
+          <div class="drips base-drips"></div>
+        </div></div>
+        <div class="house" data-house="5"><div class="house-body">
+          <div class="peppermint"></div>
+          <div class="chimney"></div>
+          <div class="drips roof-drips"></div>
+          <div class="snowflake"></div>
+          <div class="shutter s1"></div>
+          <div class="shutter s2"></div>
+          <div class="window w1"></div>
+          <div class="door"></div>
+          <div class="drips base-drips"></div>
+        </div></div>
+      </div>
+
+      <!-- Candy canes & gumdrops scattered in the snow -->
+      <div class="candy-decorations" aria-hidden="true">
+        <div class="candy-cane candy-cane-1"></div>
+        <div class="candy-cane candy-cane-2"></div>
+        <div class="gumdrop gumdrop-1"></div>
+        <div class="gumdrop gumdrop-2"></div>
+        <div class="gumdrop gumdrop-3"></div>
+        <div class="gumdrop gumdrop-4"></div>
+      </div>
+
+      <!-- Falling snowflakes are spawned here by the game/snow JS -->
+      <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+    </section>
+
+        <!-- ============ The game ============ -->
+    <section class="game-area" aria-label="The Naughty List — a gingerbread mystery" id="nl-game">
+      <div class="nl-loading-note" id="nl-boot-note">
+        The case files are still being dusted with flour&hellip;
+      </div>
+    </section>
+
+    <!-- ============ Detective's notebook ============ -->
+    <section class="notebook-wrap nl-notebook" id="nl-notebook" aria-label="Detective's notebook" hidden>
+      <button type="button" class="nl-notebook-toggle" id="nl-notebook-toggle" aria-expanded="true" aria-controls="nl-notebook-body">
+        Detective&rsquo;s notebook <span class="nl-toggle-arrow" aria-hidden="true">&#9660;</span>
+      </button>
+      <div class="nl-notebook-body" id="nl-notebook-body">
+        <h2 class="nl-notebook-title" aria-hidden="true">Detective&rsquo;s notebook</h2>
+        <div class="nl-notebook-grid">
+          <div>
+            <h3 id="nl-nb-evidence-h">Evidence collected</h3>
+            <ul class="nl-note-list" id="nl-nb-evidence" aria-labelledby="nl-nb-evidence-h"></ul>
+          </div>
+          <div>
+            <h3 id="nl-nb-log-h">What the night showed</h3>
+            <ul class="nl-note-list" id="nl-nb-log" aria-labelledby="nl-nb-log-h"></ul>
+          </div>
+          <div class="nl-suspect-marks">
+            <h3 id="nl-nb-marks-h">My hunches <span style="font-weight:400;font-size:0.8rem;font-style:italic">(tap a name to cycle: clear &rarr; cleared &rarr; suspicious)</span></h3>
+            <div class="nl-mark-row" id="nl-nb-marks" role="group" aria-labelledby="nl-nb-marks-h"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen-reader announcements for game events -->
+    <div class="nl-sr-only" role="status" aria-live="polite" id="nl-live"></div>
+  </main>
+
+  <footer>
+    <p class="hearts" aria-hidden="true">&#10052; &#10052; &#10052;</p>
+    <p>Built by Droid agents for the 12 Days of Guildmas</p>
+  </footer>
+
+<script src="engine-case.js"></script>
+<script>
+/*
+ * Gingerbread Village — ambient snowfall
+ * Small non-interactive flakes drifting down the scene overlay,
+ * recycled when they pass the bottom. Pure vanilla JS, one rAF loop.
+ * (Preserved from the original build — the old catch-game is gone,
+ *  its place taken by The Naughty List detective game.)
+ */
+(function () {
+  'use strict';
+
+  function init() {
+    var snowLayer = document.getElementById('snow-layer');
+    if (!snowLayer) return;
+
+    var reduceMotion = false;
+    try {
+      reduceMotion = !!(
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      );
+    } catch (e) {
+      /* fail silently */
+    }
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    var ambient = {
+      flakes: [],
+      running: false,
+      rafId: 0,
+      lastTime: 0
+    };
+
+    var AMBIENT_COUNT = reduceMotion ? 14 : 40;
+
+    function ambientResetFlake(flake, scatterVertically) {
+      var size = rand(4, 10);
+      flake.size = size;
+      flake.x = rand(0, 100); // percent of layer width
+      flake.y = scatterVertically ? rand(-100, 0) : rand(-14, -2);
+      flake.speed = rand(28, 72); // px per second
+      flake.driftAmp = rand(8, 34); // px horizontal sway amplitude
+      flake.driftFreq = rand(0.4, 1.3); // sway cycles per second
+      flake.phase = rand(0, Math.PI * 2);
+      flake.opacity = rand(0.45, 0.95);
+
+      var el = flake.el;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.opacity = flake.opacity.toFixed(2);
+    }
+
+    function ambientSpawn() {
+      var el = document.createElement('div');
+      el.className = 'gv-ambient-flake';
+      el.style.position = 'absolute';
+      el.style.top = '0';
+      el.style.left = '0';
+      el.style.borderRadius = '50%';
+      el.style.backgroundColor = '#fff';
+      el.style.pointerEvents = 'none';
+      el.style.willChange = 'transform';
+      var flake = { el: el };
+      ambientResetFlake(flake, true);
+      snowLayer.appendChild(el);
+      ambient.flakes.push(flake);
+    }
+
+    function ambientFrame(now) {
+      if (!ambient.running) return;
+      if (!ambient.lastTime) ambient.lastTime = now;
+      var dt = Math.min((now - ambient.lastTime) / 1000, 0.1);
+      ambient.lastTime = now;
+
+      var h = snowLayer.clientHeight || 1;
+      var w = snowLayer.clientWidth || 1;
+
+      for (var i = 0; i < ambient.flakes.length; i++) {
+        var f = ambient.flakes[i];
+        f.y += (f.speed * dt / h) * 100;
+        f.phase += f.driftFreq * dt * Math.PI * 2;
+        if (f.y > 104) {
+          ambientResetFlake(f, false);
+        }
+        var xPx = (f.x / 100) * w + Math.sin(f.phase) * f.driftAmp;
+        var yPx = (f.y / 100) * h;
+        f.el.style.transform = 'translate3d(' + xPx.toFixed(1) + 'px,' + yPx.toFixed(1) + 'px,0)';
+      }
+      ambient.rafId = window.requestAnimationFrame(ambientFrame);
+    }
+
+    function startAmbient() {
+      if (ambient.running) return;
+      for (var i = 0; i < AMBIENT_COUNT; i++) {
+        ambientSpawn();
+      }
+      ambient.running = true;
+      ambient.lastTime = 0;
+      ambient.rafId = window.requestAnimationFrame(ambientFrame);
+    }
+
+    startAmbient();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<script>
+/*
+ * The Naughty List — a gingerbread mystery
+ * UI layer for the detective game. Pure vanilla JS, single IIFE,
+ * zero libraries, zero network calls, zero external assets.
+ *
+ * Reads its cases from window.NAUGHTY_ENGINE (loaded from engine-case.js).
+ * If the engine is missing, a graceful placeholder is shown instead.
+ */
+(function () {
+  'use strict';
+
+  /* ================================================================
+     Small utilities
+     ================================================================ */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function titleCase(s) {
+    return String(s == null ? '' : s).replace(/(^|[-\s])\w/g, function (m) {
+      return m.toUpperCase();
+    });
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = !!(
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch (e) { /* keep default */ }
+
+  /* ================================================================
+     Sound — all synthesized with WebAudio oscillators, lazily created
+     on the first user gesture. No files, no libraries.
+     ================================================================ */
+  var Sound = (function () {
+    var ctx = null;
+    var master = null;
+    var musicTimer = 0;
+    var musicStep = 0;
+    var muted = false;
+
+    function ensure() {
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (e) { /* ignore */ }
+        }
+        return true;
+      }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = muted ? 0 : 1;
+        master.connect(ctx.destination);
+      } catch (e) {
+        ctx = null;
+        return false;
+      }
+      return true;
+    }
+
+    function tone(freq, opts) {
+      if (!ensure() || !ctx) return;
+      opts = opts || {};
+      var dur = opts.dur || 0.5;
+      var type = opts.type || 'sine';
+      var peak = opts.peak || 0.12;
+      var when = opts.when || 0;
+      var glideTo = opts.glideTo || 0;
+      var t0 = ctx.currentTime + when;
+      try {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (glideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(glideTo, 1), t0 + dur);
+        }
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + (opts.attack || 0.02));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.05);
+      } catch (e) { /* ignore audio errors */ }
+    }
+
+    /* Music-box celesta arpeggio: gentle minor-sounding loop,
+       triangle waves with a soft octave sparkle. */
+    var ARP = [
+      440.0, 523.25, 659.25, 523.25,
+      349.23, 440.0, 523.25, 440.0,
+      392.0, 493.88, 587.33, 493.88,
+      329.63, 415.3, 493.88, 415.3
+    ];
+
+    function musicTick() {
+      if (muted) return;
+      var f = ARP[musicStep % ARP.length];
+      musicStep++;
+      tone(f, { type: 'triangle', dur: 0.55, peak: 0.028, attack: 0.01 });
+      tone(f * 2, { type: 'sine', dur: 0.4, peak: 0.008, attack: 0.01 });
+    }
+
+    return {
+      unlock: function () {
+        if (!ensure()) return;
+      },
+      startMusic: function () {
+        if (!ensure()) return;
+        if (musicTimer) return;
+        musicTick();
+        musicTimer = window.setInterval(musicTick, 430);
+      },
+      stopMusic: function () {
+        if (musicTimer) {
+          window.clearInterval(musicTimer);
+          musicTimer = 0;
+        }
+      },
+      setMuted: function (m) {
+        muted = m;
+        if (master && ctx) {
+          try {
+            master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.05);
+          } catch (e) { /* ignore */ }
+        }
+      },
+      isMuted: function () { return muted; },
+      tick: function () {
+        tone(1500, { type: 'square', dur: 0.035, peak: 0.025, attack: 0.005 });
+        tone(900, { type: 'sine', dur: 0.05, peak: 0.02, attack: 0.005, when: 0.012 });
+      },
+      chime: function () {
+        tone(1046.5, { type: 'sine', dur: 0.5, peak: 0.09, attack: 0.01 });
+        tone(1568, { type: 'sine', dur: 0.65, peak: 0.07, attack: 0.01, when: 0.08 });
+      },
+      bell: function () {
+        tone(196, { type: 'sine', dur: 1.6, peak: 0.16, attack: 0.01 });
+        tone(392.5, { type: 'sine', dur: 1.1, peak: 0.06, attack: 0.01 });
+        tone(98, { type: 'sine', dur: 2.0, peak: 0.1, attack: 0.02 });
+      },
+      resolve: function () {
+        var seq = [523.25, 659.25, 784.0, 1046.5];
+        for (var i = 0; i < seq.length; i++) {
+          tone(seq[i], { type: 'triangle', dur: 0.7, peak: 0.1, attack: 0.015, when: i * 0.17 });
+          tone(seq[i] / 2, { type: 'sine', dur: 0.8, peak: 0.05, attack: 0.02, when: i * 0.17 });
+        }
+      },
+      somber: function () {
+        tone(220, { type: 'sine', dur: 1.6, peak: 0.1, attack: 0.03, glideTo: 185 });
+        tone(277.18, { type: 'sine', dur: 1.9, peak: 0.06, attack: 0.05, when: 0.25, glideTo: 261.63 });
+      },
+      paper: function () {
+        tone(2400, { type: 'triangle', dur: 0.03, peak: 0.02, attack: 0.004 });
+      }
+    };
+  })();
+
+  /* ================================================================
+     Boot
+     ================================================================ */
+  function init() {
+    var gameArea = el('nl-game');
+    var bootNote = el('nl-boot-note');
+    if (!gameArea) return;
+
+    var engine = window.NAUGHTY_ENGINE;
+    var engineOk = !!(
+      engine &&
+      typeof engine.generateCase === 'function' &&
+      engine.RESIDENTS &&
+      engine.RESIDENTS.length
+    );
+
+    if (!engineOk) {
+      if (bootNote) {
+        bootNote.textContent = 'The case files are still being dusted with flour… please check back once the snow settles.';
+      }
+      return;
+    }
+
+    /* --------------------------------------------------------------
+       Element contract with the engine (documented for integration):
+       engine.RESIDENTS : [{id, name, house(1-5), shoeSize, snack, fabric, persona}]
+       engine.generateCase(seed) -> caseObj
+       engine.generateDailyCase() -> caseObj (optional)
+       caseObj.nightVisuals[slot] : {windowsLit:{1-5:bool}, smoke:{1-5:bool}, silhouettes:[{residentId,from,to}]}
+       caseObj.statements : per-resident array of {text, veracity} — keyed by id or
+                            nested under .byResident; veracity NEVER displayed.
+       caseObj.evidence : [{type:'footprints'|'crumbs'|'fabric', value, location, flavor?}]
+       caseObj.solution : {thief, theftSlot, proofChain[]}
+       caseObj.thief / caseObj.motive / caseObj.herringSecret
+       All reads below are defensive: missing fields degrade gracefully.
+       -------------------------------------------------------------- */
+
+    var RESIDENTS = engine.RESIDENTS;
+
+    function residentById(id) {
+      for (var i = 0; i < RESIDENTS.length; i++) {
+        if (RESIDENTS[i].id === id) return RESIDENTS[i];
+      }
+      return null;
+    }
+
+    function residentName(id) {
+      var r = residentById(id);
+      return r ? (r.name || titleCase(id)) : titleCase(id || '?');
+    }
+
+    /* --------------------------------------------------------------
+       Game state
+       -------------------------------------------------------------- */
+    var HOURS = ['21:00', '22:00', '23:00', '00:00', '01:00', '02:00'];
+    var state = null;
+
+    function defaultMarks() {
+      var m = {};
+      for (var i = 0; i < RESIDENTS.length; i++) m[RESIDENTS[i].id] = 'none';
+      return m;
+    }
+
+    /* --------------------------------------------------------------
+       DOM scaffolding — built once inside .game-area
+       -------------------------------------------------------------- */
+    var scene = document.querySelector('.village-scene');
+    var housesRow = scene ? scene.querySelector('.houses-row') : null;
+
+    /* Positioned scene layers (created once, reused across cases) */
+    var silLayer = null;
+    var hotspotLayer = null;
+    var burstLayer = null;
+
+    function ensureSceneLayers() {
+      if (!scene) return;
+      if (!silLayer) {
+        silLayer = document.createElement('div');
+        silLayer.setAttribute('aria-hidden', 'true');
+        silLayer.style.position = 'absolute';
+        silLayer.style.inset = '0';
+        silLayer.style.zIndex = '6';
+        silLayer.style.pointerEvents = 'none';
+        scene.appendChild(silLayer);
+      }
+      if (!hotspotLayer) {
+        hotspotLayer = document.createElement('div');
+        hotspotLayer.setAttribute('aria-hidden', 'false');
+        hotspotLayer.style.position = 'absolute';
+        hotspotLayer.style.inset = '0';
+        hotspotLayer.style.zIndex = '7';
+        hotspotLayer.style.pointerEvents = 'none';
+        scene.appendChild(hotspotLayer);
+      }
+      if (!burstLayer) {
+        burstLayer = document.createElement('div');
+        burstLayer.setAttribute('aria-hidden', 'true');
+        burstLayer.style.position = 'absolute';
+        burstLayer.style.inset = '0';
+        burstLayer.style.zIndex = '8';
+        burstLayer.style.pointerEvents = 'none';
+        scene.appendChild(burstLayer);
+      }
+    }
+
+    /* House anchor bookkeeping — recomputed on resize because the
+       houses row can wrap onto multiple rows. */
+    var houseCenters = {};   /* house number -> {x, y, w, h} in scene % */
+    var squareAnchor = { x: 50, y: 86 };
+
+    function recomputeAnchors() {
+      if (!scene) return;
+      var sr = scene.getBoundingClientRect();
+      if (!sr.width || !sr.height) return;
+      houseCenters = {};
+      var houses = scene.querySelectorAll('.house[data-house]');
+      for (var i = 0; i < houses.length; i++) {
+        var hr = houses[i].getBoundingClientRect();
+        var n = houses[i].getAttribute('data-house');
+        houseCenters[n] = {
+          x: ((hr.left + hr.width / 2 - sr.left) / sr.width) * 100,
+          y: ((hr.bottom - sr.top) / sr.height) * 100,
+          topY: ((hr.top - sr.top) / sr.height) * 100,
+          w: (hr.width / sr.width) * 100
+        };
+      }
+      /* The square: bottom middle of the scene, between the houses. */
+      if (houses.length) {
+        var sumX = 0, cnt = 0;
+        for (var k in houseCenters) {
+          if (houseCenters.hasOwnProperty(k)) { sumX += houseCenters[k].x; cnt++; }
+        }
+        if (cnt) squareAnchor.x = sumX / cnt;
+      }
+      squareAnchor.y = 88;
+    }
+
+    /* Locations from the engine are freeform strings: 'the square',
+       'the frozen pond', 'bakery back door', 'near the candy store'...
+       Off-scene places (beyond the visible village) are anchored along
+       the snowy edges — the lane leading out of the picture. */
+    function normalizeLocKey(raw) {
+      var s = String(raw == null ? '' : raw).toLowerCase().trim();
+      s = s.replace(/^the\s+/, '');
+      return s;
+    }
+
+    function anchorFor(target) {
+      var key = normalizeLocKey(target);
+      if (key === 'square' || key === 'village square') {
+        return { x: squareAnchor.x, y: squareAnchor.y + 2, label: 'the village square' };
+      }
+      if (key.indexOf('candy store') !== -1) {
+        /* near the candy store — off toward the right edge of the lanes */
+        return { x: 88, y: 84, label: String(target).toLowerCase().indexOf('the') === 0 ? String(target) : 'the candy store' };
+      }
+      var n = parseInt(target, 10);
+      if (!isNaN(n) && houseCenters[n]) {
+        return { x: houseCenters[n].x, y: clamp(houseCenters[n].y - 4, 10, 92), label: 'house ' + n };
+      }
+      /* house references hidden in prose, e.g. 'bakery back door' (house 1)
+         or 'lane near house 3' */
+      var houseM = /house\s*(\d)/.exec(key);
+      if (houseM && houseCenters[houseM[1]]) {
+        var hc = houseCenters[houseM[1]];
+        return { x: hc.x, y: clamp(hc.y - 4, 10, 92), label: String(target) };
+      }
+      /* off-scene: spread along the bottom lanes by a stable hash so each
+         place always appears in the same spot */
+      var hash = 0;
+      var s = key || 'nowhere';
+      for (var i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) % 997;
+      var laneX = 8 + (hash % 84);
+      /* keep clear of the square anchor zone */
+      if (Math.abs(laneX - squareAnchor.x) < 12) laneX = (laneX + 24) % 90 + 5;
+      return {
+        x: clamp(laneX, 6, 94),
+        y: 90 - (hash % 3),
+        label: String(target || 'somewhere beyond the village')
+      };
+    }
+
+    function locationLabel(raw) {
+      return String(raw == null ? 'the village square' : raw);
+    }
+
+    /* --------------------------------------------------------------
+       Notebook
+       -------------------------------------------------------------- */
+    var nbEvidence = el('nl-nb-evidence');
+    var nbLog = el('nl-nb-log');
+    var nbMarks = el('nl-nb-marks');
+    var notebook = el('nl-notebook');
+    var liveRegion = el('nl-live');
+
+    function announce(msg) {
+      if (liveRegion) {
+        liveRegion.textContent = '';
+        /* force re-announcement of repeated messages */
+        window.setTimeout(function () { liveRegion.textContent = msg; }, 30);
+      }
+    }
+
+    function nbAdd(listEl, htmlText) {
+      if (!listEl) return;
+      var empty = listEl.querySelector('.nl-note-empty');
+      if (empty) empty.parentNode.removeChild(empty);
+      var li = document.createElement('li');
+      li.innerHTML = htmlText;
+      listEl.appendChild(li);
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function nbReset() {
+      if (nbEvidence) nbEvidence.innerHTML = '<li class="nl-note-empty">Nothing collected yet — look for the magnifying glasses in the scene.</li>';
+      if (nbLog) nbLog.innerHTML = '<li class="nl-note-empty">The night is still a blank page. Rewatch it, or go ask the residents what they saw.</li>';
+    }
+
+    function nbLogEvidence(ev) {
+      nbAdd(nbEvidence,
+        '<strong>' + ev.valueLabel + '</strong>' +
+        ' <em>(' + esc(ev.locationLabel) + ')</em>');
+    }
+
+    function nbLogStatement(resName, text) {
+      nbAdd(nbLog, '<strong>' + esc(resName) + ':</strong> &ldquo;' + esc(text) + '&rdquo;');
+    }
+
+    function nbLogReplay(htmlText) {
+      nbAdd(nbLog, htmlText);
+    }
+
+    function renderMarks() {
+      if (!nbMarks) return;
+      nbMarks.innerHTML = '';
+      for (var i = 0; i < RESIDENTS.length; i++) {
+        (function (r) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nl-mark-btn';
+          btn.setAttribute('data-mark', state.marks[r.id] || 'none');
+          btn.setAttribute('aria-pressed', state.marks[r.id] !== 'none' ? 'true' : 'false');
+          btn.setAttribute('aria-label',
+            (r.name || r.id) + ' — hunch: ' + (state.marks[r.id] === 'none' ? 'unmarked' : state.marks[r.id]) +
+            '. Activate to cycle.');
+          btn.innerHTML =
+            '<span class="nl-portrait" aria-hidden="true"></span>' +
+            '<span>' + esc(r.name || titleCase(r.id)) + '</span>' +
+            '<span class="nl-mark-dot" aria-hidden="true"></span>';
+          btn.addEventListener('click', function () {
+            var cur = state.marks[r.id] || 'none';
+            var next = cur === 'none' ? 'cleared' : cur === 'cleared' ? 'suspicious' : 'none';
+            state.marks[r.id] = next;
+            Sound.paper();
+            renderMarks();
+          });
+          nbMarks.appendChild(btn);
+        })(RESIDENTS[i]);
+      }
+    }
+
+    /* Notebook collapsible on mobile */
+    var nbToggle = el('nl-notebook-toggle');
+    if (nbToggle && notebook) {
+      nbToggle.addEventListener('click', function () {
+        var collapsed = notebook.classList.toggle('nl-collapsed');
+        nbToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    }
+
+    /* --------------------------------------------------------------
+       Evidence model normalization — the engine may name fields a
+       little differently; adapt defensively here, in exactly one place.
+       -------------------------------------------------------------- */
+    function normalizeEvidence(caseObj) {
+      var list = [];
+      var raw = caseObj && caseObj.evidence;
+      if (!raw) {
+        /* maybe hidden inside solution/proofChain — nothing else to do */
+        return list;
+      }
+      if (!Array.isArray(raw)) {
+        /* object keyed by type? try values */
+        try { raw = Object.keys(raw).map(function (k) { return raw[k]; }); } catch (e) { raw = []; }
+      }
+      for (var i = 0; i < raw.length; i++) {
+        var ev = raw[i] || {};
+        var type = ev.type || ev.kind || ev.clueType || 'clue';
+        var value = ev.value != null ? ev.value : (ev.detail != null ? ev.detail : (ev.attr != null ? ev.attr : ''));
+        var loc = String(ev.location || ev.place || ev.where || 'the square');
+        /* the engine's own description is the richest flavor text available */
+        var flavor = ev.description || ev.flavor || ev.text || '';
+        list.push({
+          type: String(type),
+          value: value,
+          location: loc,
+          flavor: String(flavor),
+          typeLabel: titleCase(String(type)),
+          valueLabel: describeEvidenceValue(type, value),
+          locationLabel: locationLabel(loc)
+        });
+      }
+      return list;
+    }
+
+    function describeEvidenceValue(type, value) {
+      var v = String(value == null ? '' : value).replace(/-/g, ' ');
+      var t = String(type).toLowerCase();
+      if (t.indexOf('foot') !== -1 || t === 'footprints' || t === 'shoe') {
+        return 'Footprints — shoe size ' + esc(v);
+      }
+      if (t === 'crumbs' || t.indexOf('crumb') !== -1 || t === 'snack') {
+        return 'Crumbs of ' + esc(v);
+      }
+      if (t === 'fabric' || t.indexOf('fabric') !== -1 || t === 'cloth') {
+        return 'A scrap of ' + esc(v) + ' fabric';
+      }
+      return esc(v);
+    }
+
+    function defaultFlavor(ev) {
+      var t = ev.type.toLowerCase();
+      if (t.indexOf('foot') !== -1) {
+        return 'Pressed deep into the icing-sugar snow, still crisp at the edges — left in a hurry, in the cold.';
+      }
+      if (t === 'crumbs') {
+        return 'A little trail of crumbs, half-hidden under a dusting of fresh snow. Someone snacked as they walked.';
+      }
+      if (t === 'fabric') {
+        return 'Snagged on a splinter of candy fence, fluttering faintly in the night wind.';
+      }
+      return 'Something small the snow almost kept secret.';
+    }
+
+    /* --------------------------------------------------------------
+       Statements normalization — keyed object or array per resident
+       -------------------------------------------------------------- */
+    function statementsFor(caseObj, residentId) {
+      var st = caseObj ? caseObj.statements : null;
+      if (!st) return [];
+      var arr = null;
+      if (Array.isArray(st)) {
+        /* array of {residentId/resident, text, veracity}? filter */
+        arr = [];
+        for (var i = 0; i < st.length; i++) {
+          var s = st[i] || {};
+          var who = s.residentId || s.resident || s.speaker || s.who;
+          if (who === residentId) arr.push(s);
+        }
+      } else if (typeof st === 'object') {
+        var v = st[residentId];
+        if (!v && st.byResident) v = st.byResident[residentId];
+        if (Array.isArray(v)) arr = v;
+      }
+      if (!arr) return [];
+      /* keep only displayable fields — NEVER leak veracity into the DOM */
+      var out = [];
+      for (var j = 0; j < arr.length; j++) {
+        var item = arr[j];
+        if (typeof item === 'string') out.push({ text: item });
+        else if (item && item.text) out.push({ text: String(item.text) });
+      }
+      return out;
+    }
+
+    /* --------------------------------------------------------------
+       Night visuals normalization
+       -------------------------------------------------------------- */
+    function nightSlot(caseObj, slot) {
+      var nv = caseObj && caseObj.nightVisuals;
+      if (!nv || !nv.length || !nv[slot]) return null;
+      var raw = nv[slot] || {};
+      var wl = raw.windowsLit || raw.windows || raw.lit || {};
+      var sm = raw.smoke || raw.chimneys || {};
+      var sils = raw.silhouettes || raw.figures || raw.movements || [];
+      return { windowsLit: wl, smoke: sm, silhouettes: Array.isArray(sils) ? sils : [] };
+    }
+
+    /* --------------------------------------------------------------
+       Build the static game-area DOM (once)
+       -------------------------------------------------------------- */
+    var dom = {};
+
+    function buildShell() {
+      gameArea.innerHTML =
+        '<h2>The Naughty List <span style="font-weight:400;font-style:italic;font-size:0.65em">— a gingerbread mystery</span></h2>' +
+        '<button type="button" class="nl-sound-toggle" id="nl-sound" aria-pressed="false" aria-label="Mute music and sound">' +
+          '<span aria-hidden="true" id="nl-sound-icon">&#128266;</span>' +
+        '</button>' +
+        '<div class="nl-tabs" role="tablist" aria-label="Investigation tools">' +
+          '<button type="button" class="nl-tab" role="tab" id="nl-tab-replay" aria-controls="nl-panel-replay" aria-selected="true">&#127769; Rewatch the night</button>' +
+          '<button type="button" class="nl-tab" role="tab" id="nl-tab-evidence" aria-controls="nl-panel-evidence" aria-selected="false">&#128269; Examine the scene <span class="nl-tab-badge" id="nl-ev-badge" hidden>0</span></button>' +
+          '<button type="button" class="nl-tab" role="tab" id="nl-tab-interro" aria-controls="nl-panel-interro" aria-selected="false">&#128483;&#65039; Interrogate</button>' +
+        '</div>' +
+
+        '<div class="nl-panel" role="tabpanel" id="nl-panel-replay" aria-labelledby="nl-tab-replay" tabindex="0">' +
+          '<div class="nl-meter" id="nl-hourglass"></div>' +
+          '<p class="nl-hint-line">The frosty hourglass holds but four charges — each new hour you glimpse costs one. Silhouettes are nameless shapes: judge them by where they come from.</p>' +
+          '<div class="nl-timeline-wrap">' +
+            '<div class="nl-timeline-labels" aria-hidden="true">' +
+              '<span>21:00</span><span>22:00</span><span>23:00</span><span>00:00</span><span>01:00</span><span>02:00</span>' +
+            '</div>' +
+            '<input type="range" class="nl-scrubber" id="nl-scrubber" min="0" max="5" step="1" value="0" list="nl-hours" aria-label="Night timeline scrubber, hours 21:00 to 02:00">' +
+            '<datalist id="nl-hours"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>' +
+          '</div>' +
+          '<div class="nl-slot-readout" id="nl-slot-readout">Press play, or drag the frosty hour hand.</div>' +
+          '<div class="nl-replay-controls">' +
+            '<button type="button" class="nl-btn" id="nl-play-night">&#9654;&#65039; Play the whole night</button>' +
+            '<button type="button" class="nl-btn nl-btn-secondary nl-btn-small" id="nl-reset-view" hidden>Snuff the candles (reset view)</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="nl-panel" role="tabpanel" id="nl-panel-evidence" aria-labelledby="nl-tab-evidence" tabindex="0" hidden>' +
+          '<p class="nl-hint-line">Magnifying glasses glint in the village scene above — one near the square, others where the night left traces. What you collect is pinned here.</p>' +
+          '<div class="nl-evidence-board" id="nl-evidence-board">' +
+            '<div class="nl-evidence-empty">Nothing pinned yet — the snow keeps its secrets for now.</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="nl-panel" role="tabpanel" id="nl-panel-interro" aria-labelledby="nl-tab-interro" tabindex="0" hidden>' +
+          '<div class="nl-meter" id="nl-questions"></div>' +
+          '<div class="nl-interro-layout">' +
+            '<div class="nl-suspect-list" id="nl-suspect-list" role="group" aria-label="Choose a resident to interrogate"></div>' +
+            '<div class="nl-dialogue" id="nl-dialogue">' +
+              '<div class="nl-dialogue-empty">Choose a resident. They will answer honestly&hellip; or not. Only you can weigh their words against the night.</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="nl-accuse-row">' +
+          '<button type="button" class="nl-btn nl-btn-accuse" id="nl-accuse-open" disabled>&#9878;&#65039; Accuse</button>' +
+          '<p class="nl-accuse-warning" id="nl-accuse-note">The sleigh leaves at dawn — you may accuse only once. Gather your proof first.</p>' +
+        '</div>';
+
+      dom.soundBtn = el('nl-sound');
+      dom.soundIcon = el('nl-sound-icon');
+      dom.tabs = {
+        replay: el('nl-tab-replay'),
+        evidence: el('nl-tab-evidence'),
+        interro: el('nl-tab-interro')
+      };
+      dom.panels = {
+        replay: el('nl-panel-replay'),
+        evidence: el('nl-panel-evidence'),
+        interro: el('nl-panel-interro')
+      };
+      dom.hourglass = el('nl-hourglass');
+      dom.questions = el('nl-questions');
+      dom.scrubber = el('nl-scrubber');
+      dom.slotReadout = el('nl-slot-readout');
+      dom.playNight = el('nl-play-night');
+      dom.resetView = el('nl-reset-view');
+      dom.evidenceBoard = el('nl-evidence-board');
+      dom.evBadge = el('nl-ev-badge');
+      dom.suspectList = el('nl-suspect-list');
+      dom.dialogue = el('nl-dialogue');
+      dom.accuseOpen = el('nl-accuse-open');
+    }
+
+    /* --------------------------------------------------------------
+       Tabs
+       -------------------------------------------------------------- */
+    var TAB_ORDER = ['replay', 'evidence', 'interro'];
+
+    function selectTab(name) {
+      for (var i = 0; i < TAB_ORDER.length; i++) {
+        var key = TAB_ORDER[i];
+        var on = key === name;
+        dom.tabs[key].setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) {
+          dom.panels[key].removeAttribute('hidden');
+          dom.panels[key].classList.remove('nl-panel-fresh');
+          /* restart entry animation */
+          void dom.panels[key].offsetWidth;
+          dom.panels[key].classList.add('nl-panel-fresh');
+        } else {
+          dom.panels[key].setAttribute('hidden', '');
+        }
+      }
+      state.activeTab = name;
+      if (name !== 'evidence') hideHotspots(false);
+      else showHotspots();
+
+      /* The night-replay visual state belongs to the replay tool alone —
+         switching to another tool returns the village to its cozy glow. */
+      if (name !== 'replay' && state.currentSlot >= 0 && !state.over) {
+        applyNightVisual(-1, { silent: true });
+        clearSilhouettes();
+        state.currentSlot = -1;
+        if (dom.resetView) dom.resetView.hidden = true;
+        if (state.playingNight) stopPlay();
+      }
+      /* Returning to replay with a slot already watched: re-show the last
+         glimpsed hour free of charge so the player is never lost. */
+      if (name === 'replay' && state.currentSlot === -1 && !state.over) {
+        var last = -1;
+        for (var s = 0; s <= 5; s++) {
+          if (state.seenSlots[s]) last = s;
+        }
+        if (last >= 0) {
+          state.currentSlot = last;
+          applyNightVisual(last, { silent: true });
+          dom.slotReadout.innerHTML = readoutFor(last);
+          dom.scrubber.value = String(last);
+          dom.resetView.hidden = false;
+        }
+      }
+    }
+
+    function wireTabs() {
+      TAB_ORDER.forEach(function (key, idx) {
+        dom.tabs[key].addEventListener('click', function () {
+          Sound.paper();
+          selectTab(key);
+        });
+        /* arrow-key tab navigation */
+        dom.tabs[key].addEventListener('keydown', function (ev) {
+          var dir = 0;
+          if (ev.key === 'ArrowRight') dir = 1;
+          else if (ev.key === 'ArrowLeft') dir = -1;
+          else return;
+          ev.preventDefault();
+          var next = (idx + dir + TAB_ORDER.length) % TAB_ORDER.length;
+          dom.tabs[TAB_ORDER[next]].focus();
+          selectTab(TAB_ORDER[next]);
+        });
+      });
+    }
+
+    /* --------------------------------------------------------------
+       Meters
+       -------------------------------------------------------------- */
+    function renderHourglass() {
+      var total = 4;
+      var left = state.hourglass;
+      var html = '&#9203; Frosty hourglass: ';
+      html += '<span class="nl-pips" aria-hidden="true">';
+      for (var i = 0; i < total; i++) {
+        html += '<span class="nl-pip' + (i < left ? '' : ' nl-pip-spent') + '"></span>';
+      }
+      html += '</span> ';
+      html += '<span>' + left + ' of ' + total + ' hour' + (left === 1 ? '' : 's') + ' left</span>';
+      dom.hourglass.innerHTML = html;
+      dom.hourglass.setAttribute('aria-label', 'Frosty hourglass: ' + left + ' of ' + total + ' charges remaining');
+    }
+
+    function renderQuestions() {
+      var total = state.questionsTotal;
+      var left = state.questions;
+      var html = '&#128172; Questions left in the night: ';
+      html += '<span class="nl-pips" aria-hidden="true">';
+      for (var i = 0; i < total; i++) {
+        html += '<span class="nl-pip' + (i < left ? '' : ' nl-pip-spent') + '"></span>';
+      }
+      html += '</span> ';
+      html += '<span>' + left + ' of ' + total + '</span>';
+      dom.questions.innerHTML = html;
+      dom.questions.setAttribute('aria-label', left + ' of ' + total + ' question charges remaining');
+    }
+
+    /* --------------------------------------------------------------
+       Night replay
+       -------------------------------------------------------------- */
+    var playTimer = 0;
+    var silAnimTimers = [];
+
+    function clearSilhouettes() {
+      if (!silLayer) return;
+      for (var i = 0; i < silAnimTimers.length; i++) {
+        window.clearTimeout(silAnimTimers[i]);
+      }
+      silAnimTimers = [];
+      /* fade the shapes out instead of popping them away */
+      var kids = silLayer.querySelectorAll('.nl-silhouette');
+      if (!kids.length || reduceMotion) {
+        silLayer.innerHTML = '';
+        return;
+      }
+      for (var k = 0; k < kids.length; k++) {
+        (function (node) {
+          node.style.transition = 'opacity 0.35s ease';
+          node.style.opacity = '0';
+          window.setTimeout(function () {
+            if (node.parentNode) node.parentNode.removeChild(node);
+          }, 400);
+        })(kids[k]);
+      }
+    }
+
+    function applyNightVisual(slot, opts) {
+      opts = opts || {};
+      if (!scene) return;
+      recomputeAnchors();
+      var data = state ? nightSlot(state.caseObj, slot) : null;
+      var houses = scene.querySelectorAll('.house[data-house]');
+      var i, n;
+
+      if (!data) {
+        /* no visual data: clear everything */
+        for (i = 0; i < houses.length; i++) {
+          houses[i].classList.remove('nl-window-dark');
+          houses[i].classList.remove('nl-no-smoke');
+        }
+        clearSilhouettes();
+        scene.classList.remove('nl-night');
+        return;
+      }
+
+      scene.classList.add('nl-night');
+
+      for (i = 0; i < houses.length; i++) {
+        n = houses[i].getAttribute('data-house');
+        var lit = data.windowsLit[n];
+        /* missing data => assume cozy default (lit, smoking) */
+        if (lit === false) houses[i].classList.add('nl-window-dark');
+        else houses[i].classList.remove('nl-window-dark');
+
+        var smoking = data.smoke[n];
+        if (smoking === false) houses[i].classList.add('nl-no-smoke');
+        else houses[i].classList.remove('nl-no-smoke');
+      }
+
+      clearSilhouettes();
+      for (i = 0; i < data.silhouettes.length; i++) {
+        spawnSilhouette(data.silhouettes[i], i * 450, !!opts.instant);
+      }
+
+      /* notebook auto-summary of what the player just observed */
+      if (!opts.silent) logReplayObservation(slot, data);
+    }
+
+    function logReplayObservation(slot, data) {
+      var hour = HOURS[slot] || ('slot ' + slot);
+      var darkHouses = [];
+      for (var n = 1; n <= 5; n++) {
+        if (data.windowsLit[n] === false) darkHouses.push(n);
+      }
+      var bits = [];
+      if (darkHouses.length === 5) bits.push('every window dark');
+      else if (darkHouses.length) bits.push('house' + (darkHouses.length > 1 ? 's' : '') + ' ' + darkHouses.join(', ') + ' dark');
+      else bits.push('every window aglow');
+      var smokeless = [];
+      for (var m = 1; m <= 5; m++) {
+        if (data.smoke[m] === false) smokeless.push(m);
+      }
+      if (smokeless.length && smokeless.length < 5) {
+        bits.push('no smoke from house' + (smokeless.length > 1 ? 's' : '') + ' ' + smokeless.join(', '));
+      }
+      for (var i = 0; i < data.silhouettes.length; i++) {
+        var s = data.silhouettes[i] || {};
+        bits.push('a silhouette slipped from ' + targetLabelFor(s.from) + ' toward ' + targetLabelFor(s.to));
+      }
+      nbLogReplay('<strong>At ' + esc(hour) + ':</strong> ' + esc(bits.join('; ')) + '.');
+    }
+
+    function targetLabelFor(t) {
+      if (t == null) return 'somewhere';
+      var key = normalizeLocKey(t);
+      if (key === 'square' || key === 'village square') return 'the square';
+      var n = parseInt(t, 10);
+      if (!isNaN(n)) return 'house ' + n;
+      return String(t).replace(/-/g, ' ');
+    }
+
+    function silhouettePath(target) {
+      /* Convert a movement endpoint to scene-percent coordinates.
+         Houses: start at their door base; square: bottom middle;
+         freeform places ('caroling on the lane', 'frozen pond'):
+         hash-spread along the snowy lanes so each place is consistent. */
+      var key = normalizeLocKey(target);
+      if (key === 'square' || key === 'village square' || key.indexOf('square') !== -1) {
+        return { x: squareAnchor.x, y: squareAnchor.y - 3 };
+      }
+      if (key.indexOf('candy store') !== -1) {
+        return { x: 93, y: squareAnchor.y - 2 };
+      }
+      var n = parseInt(target, 10);
+      if (!isNaN(n) && houseCenters[n]) {
+        return { x: houseCenters[n].x, y: clamp(houseCenters[n].y - 1, 20, 92) };
+      }
+      var houseM = /house\s*(\d)/.exec(key);
+      if (houseM && houseCenters[houseM[1]]) {
+        return { x: houseCenters[houseM[1]].x + 4, y: clamp(houseCenters[houseM[1]].y - 1, 20, 92) };
+      }
+      /* bakery references belong to house 1 (the baker) */
+      if (key.indexOf('bakery') !== -1 && houseCenters[1]) {
+        return { x: houseCenters[1].x + 5, y: clamp(houseCenters[1].y - 1, 20, 92) };
+      }
+      if (key.indexOf('workshop') !== -1 && houseCenters[2]) {
+        return { x: houseCenters[2].x + 5, y: clamp(houseCenters[2].y - 1, 20, 92) };
+      }
+      /* somewhere along the lanes — stable hash placement */
+      var hash = 0;
+      var s = key || 'lane';
+      for (var i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) % 997;
+      var x = 10 + (hash % 80);
+      if (Math.abs(x - squareAnchor.x) < 10) x = (x + 20) % 88 + 6;
+      /* 'pond', 'bridge', 'hill' — places beyond the village edge: push them
+         further out so the figure visibly leaves the village */
+      var edge = /pond|bridge|hill|gate|mill/.test(key);
+      return { x: clamp(edge ? (x < 50 ? 4 : 96) : x, 3, 97), y: squareAnchor.y - 2 - (hash % 4) };
+    }
+
+    function spawnSilhouette(sil, delayMs, instant) {
+      if (!silLayer || !scene) return;
+      var from = silhouettePath(sil.from);
+      var to = silhouettePath(sil.to != null ? sil.to : sil.from);
+      var sr = scene.getBoundingClientRect();
+      if (!sr.width) return;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'nl-silhouette';
+      wrap.innerHTML = '<div class="nl-sil-body"></div><div class="nl-sil-scarf"></div>';
+      wrap.style.left = '0';
+      wrap.style.top = '0';
+
+      var x0 = (from.x / 100) * sr.width - 17;
+      var y0 = (from.y / 100) * sr.height - 54;
+      var x1 = (to.x / 100) * sr.width - 17;
+      var y1 = (to.y / 100) * sr.height - 54;
+
+      wrap.style.opacity = '0';
+      wrap.style.transform = 'translate3d(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px,0)';
+      silLayer.appendChild(wrap);
+
+      var duration = instant || reduceMotion ? 0 : 2100;
+
+      var t = window.setTimeout(function () {
+        wrap.style.opacity = '0.92';
+        if (duration === 0) {
+          wrap.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px,0)';
+        } else {
+          wrap.style.transition = 'transform ' + duration + 'ms ease-in-out, opacity 0.35s ease';
+          /* force layout then glide */
+          void wrap.offsetWidth;
+          wrap.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px,0)';
+        }
+        /* The shape lingers at its destination — it only vanishes when the
+           player scrubs on (clearSilhouettes) or the night is reset. */
+      }, reduceMotion ? 0 : delayMs);
+      silAnimTimers.push(t);
+    }
+
+    function readoutFor(slot) {
+      var hour = HOURS[slot] || '?';
+      var data = state ? nightSlot(state.caseObj, slot) : null;
+      if (!data) return 'The hour of <strong>' + esc(hour) + '</strong> is lost to the snow.';
+      var dark = [];
+      for (var n = 1; n <= 5; n++) {
+        if (data.windowsLit[n] === false) dark.push(n);
+      }
+      var sCount = data.silhouettes.length;
+      var txt = '<strong>' + esc(hour) + '</strong> — ';
+      txt += dark.length ? ('house' + (dark.length > 1 ? 's' : '') + ' ' + dark.join(', ') + ' dark') : 'all windows aglow';
+      txt += sCount ? ('; ' + sCount + ' silhouette' + (sCount > 1 ? 's' : '') + ' abroad') : '; the lanes lie empty';
+      return txt;
+    }
+
+    function scrubTo(slot, cause) {
+      if (state.over) return;
+      slot = clamp(slot, 0, 5);
+
+      var alreadySeen = state.seenSlots[slot];
+
+      if (!alreadySeen) {
+        if (state.hourglass <= 0) {
+          dom.slotReadout.innerHTML = 'The frosty hourglass is spent — the rest of the night stays buried in snow.';
+          dom.scrubber.value = String(state.currentSlot >= 0 ? state.currentSlot : 0);
+          announce('No hourglass charges left.');
+          return;
+        }
+        state.hourglass -= 1;
+        state.seenSlots[slot] = true;
+        renderHourglass();
+      }
+
+      var isNewSlot = slot !== state.currentSlot;
+      state.currentSlot = slot;
+      applyNightVisual(slot, {});
+      dom.slotReadout.innerHTML = readoutFor(slot);
+      dom.resetView.hidden = false;
+
+      if (cause !== 'silent' && isNewSlot) Sound.tick();
+      if (!alreadySeen) {
+        announce('Now watching ' + (HOURS[slot] || 'slot ' + slot) + '. ' + stripTags(readoutFor(slot)));
+      }
+      updateAccuseAvailability();
+    }
+
+    function stripTags(html) {
+      return html.replace(/<[^>]*>/g, '');
+    }
+
+    function resetNightView() {
+      applyNightVisual(-1, { silent: true });
+      clearSilhouettes();
+      state.currentSlot = -1;
+      dom.resetView.hidden = true;
+      dom.slotReadout.innerHTML = 'The village glows on, unaware. The night waits in the hourglass.';
+    }
+
+    function playWholeNight() {
+      if (state.playingNight || state.over) return;
+      /* Plan: visit each unseen slot we can afford, in order. Once the
+         hourglass is spent, fall back to a free recap of the hours the
+         player already paid for — rewatching is always free. */
+      var queue = [];
+      var seen = [];
+      for (var s = 0; s <= 5; s++) {
+        if (!state.seenSlots[s]) queue.push(s);
+        else seen.push(s);
+      }
+      if (!queue.length) {
+        /* everything seen — replay free of charge */
+        for (var q = 0; q <= 5; q++) queue.push(q);
+      } else {
+        queue = queue.slice(0, Math.max(state.hourglass, 0));
+      }
+      if (!queue.length && seen.length) {
+        queue = seen;
+      }
+      if (!queue.length) {
+        dom.slotReadout.innerHTML = 'The frosty hourglass is spent — the rest of the night stays buried in snow.';
+        return;
+      }
+
+      state.playingNight = true;
+      dom.playNight.disabled = true;
+      dom.scrubber.disabled = true;
+      Sound.unlock();
+
+      var stepMs = reduceMotion ? 900 : 2500;
+      var i = 0;
+
+      function step() {
+        if (!state.playingNight) return;
+        if (i >= queue.length) {
+          stopPlay();
+          return;
+        }
+        var slot = queue[i];
+        dom.scrubber.value = String(slot);
+        scrubTo(slot, 'play');
+        i++;
+        playTimer = window.setTimeout(step, stepMs);
+      }
+
+      step();
+    }
+
+    function stopPlay() {
+      if (state) state.playingNight = false;
+      if (playTimer) {
+        window.clearTimeout(playTimer);
+        playTimer = 0;
+      }
+      if (dom.playNight) dom.playNight.disabled = false;
+      if (dom.scrubber) dom.scrubber.disabled = false;
+    }
+
+    /* --------------------------------------------------------------
+       Evidence hotspots
+       -------------------------------------------------------------- */
+    var hotspotButtons = [];
+
+    function buildHotspots() {
+      if (!hotspotLayer) return;
+      hotspotLayer.innerHTML = '';
+      hotspotButtons = [];
+      /* Several clues may share one location (e.g. the square) —
+         fan them out in a little arc so none hides another. */
+      var locCount = {};
+      var locSeen = {};
+      for (var c = 0; c < state.evidence.length; c++) {
+        var L = state.evidence[c].location;
+        locCount[L] = (locCount[L] || 0) + 1;
+      }
+      for (var i = 0; i < state.evidence.length; i++) {
+        (function (ev, idx) {
+          var a = anchorFor(ev.location);
+          var share = locCount[ev.location] || 1;
+          var order = locSeen[ev.location] || 0;
+          locSeen[ev.location] = order + 1;
+          var ox = 0, oy = 0;
+          if (share > 1) {
+            /* spread horizontally around the anchor, staggered vertically */
+            ox = (order - (share - 1) / 2) * 11;
+            oy = (order % 2 === 0 ? 0 : -3.5);
+          }
+          var px = clamp(a.x + ox, 5, 95);
+          var py = clamp(a.y + oy, 8, 94);
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'nl-hotspot' + (ev.found ? ' nl-found' : '');
+          b.style.left = px + '%';
+          b.style.top = py + '%';
+          b.style.pointerEvents = 'auto';
+          b.innerHTML = ev.found ? '&#10003;' : '&#128269;';
+          b.setAttribute('aria-label',
+            (ev.found ? 'Review clue: ' : 'Examine clue at ') + a.label +
+            (ev.found ? ' — ' + String(ev.valueLabel).replace(/<[^>]*>/g, '') : ''));
+          b.addEventListener('click', function () {
+            collectEvidence(idx);
+          });
+          hotspotLayer.appendChild(b);
+          hotspotButtons.push(b);
+        })(state.evidence[i], i);
+      }
+    }
+
+    function showHotspots() {
+      if (!hotspotLayer) return;
+      recomputeAnchors();
+      buildHotspots();
+      hotspotLayer.style.display = '';
+    }
+
+    function hideHotspots(rebuild) {
+      if (!hotspotLayer) return;
+      hotspotLayer.style.display = 'none';
+    }
+
+    function collectEvidence(idx) {
+      var ev = state.evidence[idx];
+      if (!ev) return;
+      Sound.unlock();
+      if (ev.found) {
+        /* already found — focus its card in the board */
+        selectTab('evidence');
+        var card = dom.evidenceBoard.querySelector('[data-ev-idx="' + idx + '"]');
+        if (card) {
+          card.style.outline = '3px solid var(--candy-red)';
+          window.setTimeout(function () { card.style.outline = ''; }, 1200);
+        }
+        return;
+      }
+      ev.found = true;
+      state.evidenceFound++;
+      Sound.chime();
+      if (!ev.flavor) ev.flavor = defaultFlavor(ev);
+
+      /* add the card to the board */
+      var emptyEl = dom.evidenceBoard.querySelector('.nl-evidence-empty');
+      if (emptyEl) emptyEl.parentNode.removeChild(emptyEl);
+      var cardEl = document.createElement('div');
+      cardEl.className = 'nl-evidence-card';
+      cardEl.setAttribute('data-ev-idx', String(idx));
+      cardEl.innerHTML =
+        '<span class="nl-ev-type">' + esc(ev.typeLabel) + '</span>' +
+        '<p class="nl-ev-title">' + ev.valueLabel + '</p>' +
+        '<p class="nl-ev-flavor">' + esc(ev.flavor) + '</p>' +
+        '<div class="nl-ev-location">&#128205; Found at ' + esc(ev.locationLabel) + '</div>';
+      dom.evidenceBoard.appendChild(cardEl);
+
+      nbLogEvidence(ev);
+      announce('Clue found at ' + ev.locationLabel + ': ' + stripTags(ev.valueLabel) + '.');
+
+      /* update badge + hotspot look */
+      if (dom.evBadge) {
+        dom.evBadge.hidden = false;
+        dom.evBadge.textContent = String(state.evidenceFound);
+      }
+      buildHotspots();
+      updateAccuseAvailability();
+    }
+
+    /* --------------------------------------------------------------
+       Interrogation
+       -------------------------------------------------------------- */
+    var typeTimer = 0;
+
+    function buildSuspectList() {
+      dom.suspectList.innerHTML = '';
+      for (var i = 0; i < RESIDENTS.length; i++) {
+        (function (r) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'nl-suspect-btn';
+          b.setAttribute('aria-pressed', 'false');
+          b.setAttribute('data-resident', r.id);
+          b.innerHTML =
+            '<span class="nl-portrait" aria-hidden="true"></span>' +
+            '<span><span class="nl-suspect-name">' + esc(r.name || titleCase(r.id)) + '</span><br>' +
+            '<span class="nl-suspect-house">house ' + esc(String(r.house != null ? r.house : '?')) + '</span></span>';
+          b.addEventListener('click', function () {
+            selectSuspect(r.id);
+          });
+          dom.suspectList.appendChild(b);
+        })(RESIDENTS[i]);
+      }
+    }
+
+    function selectSuspect(id) {
+      if (state.over) return;
+      var r = residentById(id);
+      if (!r) return;
+      Sound.unlock();
+      state.selectedSuspect = id;
+
+      /* a typewriter mid-sentence belongs to the previous view — stop it
+         before the dialogue is rebuilt or its target element is orphaned */
+      if (typeTimer) {
+        window.clearInterval(typeTimer);
+        typeTimer = 0;
+      }
+
+      var btns = dom.suspectList.querySelectorAll('.nl-suspect-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-resident') === id ? 'true' : 'false');
+      }
+
+      var stmts = statementsFor(state.caseObj, id);
+      state.suspectStatements[id] = stmts;
+      var heard = state.heardCount[id] || 0;
+
+      var html =
+        '<div class="nl-dialogue-head">' +
+          '<span class="nl-portrait" aria-hidden="true"></span>' +
+          '<div><h3>' + esc(r.name || titleCase(id)) + '</h3>' +
+          '<p class="nl-persona">' + esc(r.persona || 'A resident of the village') + '</p></div>' +
+        '</div>';
+
+      if (!stmts.length) {
+        html += '<div class="nl-dialogue-empty">' + esc(r.name || 'They') + ' only wring their hands and say nothing of use.</div>';
+      }
+
+      /* re-render every statement already heard so revisiting a resident
+         never loses the thread of the conversation */
+      var nameLabel = r.name || titleCase(id);
+      for (var bi = 0; bi < Math.min(heard, stmts.length); bi++) {
+        html += '<div class="nl-statement-bubble">' +
+          '<span class="nl-statement-n">' + esc(nameLabel) + ' says</span>' +
+          '<span class="nl-stmt-text">' + esc(stmts[bi].text) + '</span>' +
+          '</div>';
+      }
+
+      if (stmts.length && heard < stmts.length) {
+        html += '<div class="nl-dialogue-empty" style="padding:1.2rem 0.5rem">' +
+          (heard === 0
+            ? esc(r.name || 'They') + ' meets your eyes, waiting for the first question.'
+            : esc(r.name || 'They') + ' shifts their weight. There is more they could say.') +
+          '</div>';
+      } else if (stmts.length && heard >= stmts.length) {
+        html += '<div class="nl-dialogue-empty">' + esc(r.name || 'They') + ' has told you everything they will. The rest is silence and cinnamon.</div>';
+      }
+
+      html += '<div class="nl-dialogue-actions">';
+      if (stmts.length && heard < stmts.length) {
+        if (state.questions > 0) {
+          html += '<button type="button" class="nl-btn" id="nl-ask-btn">Ask a question <span style="font-weight:400;font-size:0.85em">(' + state.questions + ' left)</span></button>';
+        } else {
+          html += '<p class="nl-hint-line">Your voice is spent — no questions remain tonight.</p>';
+        }
+      }
+      html += '</div>';
+
+      dom.dialogue.innerHTML = html;
+
+      var askBtn = el('nl-ask-btn');
+      if (askBtn) {
+        askBtn.addEventListener('click', function () {
+          askQuestion(id);
+        });
+      }
+    }
+
+    function askQuestion(id) {
+      if (state.over || state.questions <= 0) return;
+      var stmts = state.suspectStatements[id] || statementsFor(state.caseObj, id);
+      var heard = state.heardCount[id] || 0;
+      if (heard >= stmts.length) return;
+
+      state.questions -= 1;
+      state.heardCount[id] = heard + 1;
+      renderQuestions();
+      Sound.paper();
+
+      var stmt = stmts[heard];
+      var r = residentById(id);
+
+      /* rebuild dialogue to update the header/buttons, then inject bubble */
+      var bubbleHost = dom.dialogue.querySelector('.nl-dialogue-empty');
+      if (bubbleHost) bubbleHost.parentNode.removeChild(bubbleHost);
+
+      var bubble = document.createElement('div');
+      bubble.className = 'nl-statement-bubble';
+      var n = heard + 1;
+      bubble.innerHTML = '<span class="nl-statement-n">' + esc(r.name || titleCase(id)) + ' says</span><span class="nl-stmt-text"></span>';
+
+      var actions = dom.dialogue.querySelector('.nl-dialogue-actions');
+      dom.dialogue.insertBefore(bubble, actions);
+
+      var textEl = bubble.querySelector('.nl-stmt-text');
+
+      nbLogStatement(r.name || titleCase(id), stmt.text);
+      announce((r.name || 'The resident') + ' says: ' + stmt.text);
+
+      if (reduceMotion) {
+        textEl.textContent = stmt.text;
+        afterAsk(id);
+      } else {
+        /* typewriter — if a previous statement is still typing (the player
+           clicked fast), finish it instantly before starting this one */
+        if (typeTimer) {
+          window.clearInterval(typeTimer);
+          typeTimer = 0;
+          var orphan = dom.dialogue.querySelector('.nl-type-caret');
+          if (orphan) {
+            orphan.classList.remove('nl-type-caret');
+            var orphanBubble = orphan.closest ? orphan.closest('.nl-statement-bubble') : null;
+            if (orphanBubble) {
+              var idx = Array.prototype.indexOf.call(dom.dialogue.querySelectorAll('.nl-statement-bubble'), orphanBubble);
+              var prevStmts = state.suspectStatements[id] || [];
+              if (idx >= 0 && prevStmts[idx]) orphan.textContent = prevStmts[idx].text;
+            }
+          }
+        }
+        textEl.classList.add('nl-type-caret');
+        var full = stmt.text;
+        var pos = 0;
+        typeTimer = window.setInterval(function () {
+          pos += 2;
+          textEl.textContent = full.slice(0, pos);
+          if (pos >= full.length) {
+            window.clearInterval(typeTimer);
+            typeTimer = 0;
+            textEl.classList.remove('nl-type-caret');
+            afterAsk(id);
+          }
+        }, 24);
+      }
+    }
+
+    function afterAsk(id) {
+      /* refresh the actions row (count text / exhaustion) without losing bubbles */
+      var stmts = state.suspectStatements[id] || [];
+      var heard = state.heardCount[id] || 0;
+      var actions = dom.dialogue.querySelector('.nl-dialogue-actions');
+      if (!actions) return;
+      if (heard >= stmts.length) {
+        actions.innerHTML = '<p class="nl-hint-line">' + esc(residentName(id)) + ' has nothing more to add.</p>';
+      } else if (state.questions <= 0) {
+        actions.innerHTML = '<p class="nl-hint-line">Your voice is spent — no questions remain tonight.</p>';
+      } else {
+        actions.innerHTML = '';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nl-btn';
+        btn.id = 'nl-ask-btn';
+        btn.innerHTML = 'Ask a question <span style="font-weight:400;font-size:0.85em">(' + state.questions + ' left)</span>';
+        btn.addEventListener('click', function () { askQuestion(id); });
+        actions.appendChild(btn);
+      }
+    }
+
+    /* --------------------------------------------------------------
+       Accusation & resolution
+       -------------------------------------------------------------- */
+    function updateAccuseAvailability() {
+      /* The player may accuse once they've done *something* — at least one
+         clue or one hour watched or one question asked. */
+      var didSomething =
+        state.evidenceFound > 0 ||
+        state.hourglass < 4 ||
+        state.questions < state.questionsTotal;
+      dom.accuseOpen.disabled = !didSomething || state.over;
+    }
+
+    var overlayPreviousFocus = null;
+
+    function setMainInert(inert) {
+      var main = document.querySelector('main');
+      var footer = document.querySelector('footer');
+      var nodes = [main, footer];
+      for (var i = 0; i < nodes.length; i++) {
+        var node = nodes[i];
+        if (!node) continue;
+        try {
+          if (inert) node.setAttribute('inert', '');
+          else node.removeAttribute('inert');
+        } catch (e) { /* older browsers: overlay covers the viewport anyway */ }
+        if (inert) node.setAttribute('aria-hidden', 'true');
+        else node.removeAttribute('aria-hidden');
+      }
+    }
+
+    function openOverlay(html) {
+      closeOverlay();
+      overlayPreviousFocus = document.activeElement;
+      var ov = document.createElement('div');
+      ov.className = 'nl-overlay';
+      ov.id = 'nl-overlay';
+      ov.innerHTML = html;
+      document.body.appendChild(ov);
+      setMainInert(true);
+      /* Clicking the dim backdrop closes pre-resolution overlays; the
+         accusation outcome itself must be acknowledged with a button. */
+      ov.addEventListener('click', function (ev) {
+        if (ev.target === ov && ov.getAttribute('data-sticky') !== 'true') {
+          closeOverlay();
+        }
+      });
+      /* Escape behaves the same way */
+      ov.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && ov.getAttribute('data-sticky') !== 'true') {
+          ev.preventDefault();
+          closeOverlay();
+          return;
+        }
+        /* simple focus trap: keep Tab/Shift+Tab cycling inside the card */
+        if (ev.key === 'Tab') {
+          var focusables = ov.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if (!focusables.length) return;
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          var active = document.activeElement;
+          if (ev.shiftKey && (active === first || !ov.contains(active))) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && (active === last || !ov.contains(active))) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      /* focus first focusable element for keyboard users */
+      window.setTimeout(function () {
+        var f = ov.querySelector('button, [href], input, [tabindex]');
+        if (f) f.focus();
+      }, 60);
+      return ov;
+    }
+
+    function closeOverlay() {
+      var old = el('nl-overlay');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      setMainInert(false);
+      if (overlayPreviousFocus && overlayPreviousFocus.focus && document.contains(overlayPreviousFocus)) {
+        try { overlayPreviousFocus.focus(); } catch (e) { /* ignore */ }
+      }
+      overlayPreviousFocus = null;
+    }
+
+    function openAccusePicker() {
+      if (state.over) return;
+      Sound.unlock();
+      Sound.bell();
+      var html = '<div class="nl-card" role="dialog" aria-modal="true" aria-labelledby="nl-accuse-h">' +
+        '<h2 id="nl-accuse-h">Whose name goes on the Naughty List?</h2>' +
+        '<p class="nl-flavor">The sleigh harness jingles in the frost. Once you point, there is no taking it back.</p>' +
+        '<div class="nl-accuse-grid">';
+      for (var i = 0; i < RESIDENTS.length; i++) {
+        var r = RESIDENTS[i];
+        html += '<button type="button" class="nl-accuse-choice" data-accuse="' + esc(r.id) + '">' +
+          '<span class="nl-portrait" aria-hidden="true"></span>' +
+          '<span>' + esc(r.name || titleCase(r.id)) + '</span>' +
+          '</button>';
+      }
+      html += '</div>' +
+        '<button type="button" class="nl-btn nl-btn-ghost nl-btn-small" id="nl-accuse-cancel">Not yet — back to the clues</button>' +
+        '</div>';
+
+      var ov = openOverlay(html);
+
+      ov.querySelector('#nl-accuse-cancel').addEventListener('click', function () {
+        closeOverlay();
+      });
+
+      var choices = ov.querySelectorAll('.nl-accuse-choice');
+      for (var j = 0; j < choices.length; j++) {
+        choices[j].addEventListener('click', function () {
+          resolveAccusation(this.getAttribute('data-accuse'));
+        });
+      }
+    }
+
+    function thiefId() {
+      var sol = state.caseObj.solution || {};
+      return sol.thief || state.caseObj.thief || null;
+    }
+
+    function resolveAccusation(accusedId) {
+      if (state.over) return;
+      state.over = true;
+      stopPlay();
+      hideHotspots(false);
+      Sound.stopMusic();
+
+      var thief = thiefId();
+      var correct = accusedId && thief && accusedId === thief;
+      var sol = state.caseObj.solution || {};
+      var chain = sol.proofChain || state.caseObj.proofChain || [];
+      var motive = state.caseObj.motive || '';
+      var herring = state.caseObj.herringSecret || null;
+
+      if (correct) {
+        Sound.resolve();
+        celebrate();
+      } else {
+        Sound.somber();
+        slipAwayShadow(thief);
+      }
+
+      var accusedName = residentName(accusedId);
+      var thiefName = residentName(thief);
+      var thiefRes = residentById(thief);
+
+      var html = '<div class="nl-card" role="dialog" aria-modal="true" aria-labelledby="nl-res-h">';
+      if (correct) {
+        html += '<div class="nl-resolution-mood" aria-hidden="true">&#10052;&#65039;</div>' +
+          '<h2 id="nl-res-h">' + esc(thiefName) + ' breaks down — and the village forgives</h2>' +
+          '<p class="nl-story">' + esc(motive || 'They never meant for it to go so far — the loneliness just grew heavier than the sack.') + '</p>' +
+          '<p class="nl-story"><em>The gifts come back to the square one by one, and someone presses a warm mug into ' + esc(thiefName.split(' ')[0]) + '&rsquo;s hands. No one is sent away from the Gingerbread Village — some hearts just need thawing.</em></p>';
+      } else {
+        html += '<div class="nl-resolution-mood" aria-hidden="true">&#127761;</div>' +
+          '<h2 id="nl-res-h">' + esc(accusedName) + '&rsquo;s eyes fill with hurt</h2>' +
+          '<p class="nl-story">&ldquo;You truly think it was me?&rdquo; — the words land heavier than any snowfall. Behind the crowd, a small satisfied shadow slips away toward the lanes: <strong>' + esc(thiefName) + '</strong>, uncaught tonight.</p>' +
+          '<p class="nl-story"><em>The sleigh leaves at dawn with empty space aboard. Yet even now, the truth is written plain in what the night showed — here is what was missed.</em></p>';
+      }
+
+      if (chain && chain.length) {
+        html += '<div class="nl-proofchain"><h3>The case file — how it fit together</h3><ol>';
+        for (var i = 0; i < chain.length; i++) {
+          html += '<li>' + esc(chain[i]) + '</li>';
+        }
+        html += '</ol></div>';
+      }
+
+      if (herring) {
+        var hText = typeof herring === 'string'
+          ? herring
+          : (herring.explanation || herring.text || herring.secret || '');
+        var hWho = typeof herring === 'object' && herring
+          ? (herring.residentId || herring.resident || herring.who || herring.id || null)
+          : null;
+        var whoName = hWho ? residentName(hWho) : '';
+        if (hText) {
+          html += '<div class="nl-herring-note">&#129300; ' +
+            esc(whoName ? whoName + ' also lied that night — but only to hide something innocent: ' : 'Someone else also lied that night — but only to hide something innocent: ') +
+            esc(hText) + '</div>';
+        }
+      }
+
+      html += '<div class="nl-resolution-actions">' +
+        '<button type="button" class="nl-btn" id="nl-again">&#128260; Play again (new case)</button>';
+      if (typeof engine.generateDailyCase === 'function') {
+        html += '<button type="button" class="nl-btn nl-btn-secondary" id="nl-daily">&#128197; Case of the day</button>';
+      }
+      html += '</div></div>';
+
+      var resOv = openOverlay(html);
+      resOv.setAttribute('data-sticky', 'true');
+
+      var again = el('nl-again');
+      if (again) {
+        again.addEventListener('click', function () {
+          newCase(randomSeed());
+        });
+      }
+      var daily = el('nl-daily');
+      if (daily) {
+        daily.addEventListener('click', function () {
+          try {
+            var c = engine.generateDailyCase();
+            startCase(c);
+          } catch (e) {
+            newCase(randomSeed());
+          }
+        });
+      }
+
+      announce(correct
+        ? 'Correct! ' + thiefName + ' was the thief. The village forgives.'
+        : 'Wrong — it was ' + thiefName + '. ' + accusedName + ' was innocent.');
+    }
+
+    /* snowburst celebration over the scene */
+    function celebrate() {
+      if (!burstLayer || !scene) return;
+      if (reduceMotion) return;
+      recomputeAnchors();
+      var sr = scene.getBoundingClientRect();
+      if (!sr.width) return;
+      var colors = ['#fffdf7', '#ffd977', '#e85a5a', '#3e9e4f', '#ff7fa5', '#f39c12'];
+      for (var i = 0; i < 46; i++) {
+        (function (idx) {
+          var t = window.setTimeout(function () {
+            var p = document.createElement('div');
+            p.className = 'nl-burst';
+            var bx = sr.width * (0.15 + Math.random() * 0.7);
+            var by = sr.height * (0.1 + Math.random() * 0.3);
+            p.style.left = bx + 'px';
+            p.style.top = by + 'px';
+            p.style.background = colors[idx % colors.length];
+            p.style.boxShadow = '0 0 6px 1px rgba(255,255,255,0.6)';
+            burstLayer.appendChild(p);
+            var dx = (Math.random() - 0.5) * 180;
+            var dy = 90 + Math.random() * 160;
+            var dur = 900 + Math.random() * 700;
+            try {
+              p.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(0.4)', opacity: 0 }
+              ], { duration: dur, easing: 'cubic-bezier(.2,.6,.4,1)' });
+            } catch (e) { /* older engines: particles simply vanish */ }
+            window.setTimeout(function () {
+              if (p.parentNode) p.parentNode.removeChild(p);
+            }, dur + 60);
+          }, Math.random() * 700);
+        })(i);
+      }
+    }
+
+    /* wrong accusation: the true thief's shadow slips away */
+    function slipAwayShadow(thief) {
+      if (!silLayer || !scene) return;
+      var r = residentById(thief);
+      var fromHouse = r ? r.house : null;
+      recomputeAnchors();
+      var from = fromHouse && houseCenters[fromHouse]
+        ? { x: houseCenters[fromHouse].x, y: clamp(houseCenters[fromHouse].y - 1, 20, 92) }
+        : { x: squareAnchor.x, y: squareAnchor.y - 3 };
+      var to = { x: 104, y: squareAnchor.y - 1 };
+
+      var sr = scene.getBoundingClientRect();
+      if (!sr.width) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'nl-silhouette nl-slipping';
+      wrap.innerHTML = '<div class="nl-sil-body"></div><div class="nl-sil-scarf"></div>';
+      wrap.style.left = '0';
+      wrap.style.top = '0';
+      var x0 = (from.x / 100) * sr.width - 17;
+      var y0 = (from.y / 100) * sr.height - 54;
+      var x1 = (to.x / 100) * sr.width - 17;
+      var y1 = (to.y / 100) * sr.height - 54;
+      wrap.style.transform = 'translate3d(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px,0)';
+      silLayer.appendChild(wrap);
+
+      var dur = reduceMotion ? 0 : 3200;
+      window.setTimeout(function () {
+        if (dur === 0) {
+          wrap.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px,0)';
+        } else {
+          wrap.style.transition = 'transform ' + dur + 'ms linear';
+          void wrap.offsetWidth;
+          wrap.style.transform = 'translate3d(' + x1.toFixed(1) + 'px,' + y1.toFixed(1) + 'px,0)';
+        }
+      }, 400);
+      window.setTimeout(function () {
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+      }, dur + 1200);
+    }
+
+    /* --------------------------------------------------------------
+       Case lifecycle
+       -------------------------------------------------------------- */
+    function randomSeed() {
+      return Math.floor(Math.random() * 2147483646) + 1;
+    }
+
+    function newCase(seed) {
+      var c = null;
+      try {
+        c = engine.generateCase(seed);
+        /* the engine flags cases its internal solver could not prove fair
+           (_valid === false) — reseed a few times before accepting one */
+        var tries = 0;
+        while (c && c._valid === false && tries < 5) {
+          seed = (seed + 1) % 2147483647;
+          c = engine.generateCase(seed);
+          tries++;
+        }
+      } catch (e) {
+        c = null;
+      }
+      if (!c) {
+        /* engine failed — show the flour note rather than crashing */
+        gameArea.innerHTML = '<div class="nl-loading-note">The case files are still being dusted with flour… the oven may need another minute.</div>';
+        return;
+      }
+      startCase(c);
+    }
+
+    function startCase(caseObj) {
+      closeOverlay();
+      stopPlay();
+      clearSilhouettes();
+      if (burstLayer) burstLayer.innerHTML = '';
+      applyNightVisual(-1, { silent: true });
+      if (scene) scene.classList.remove('nl-night');
+
+      state = {
+        caseObj: caseObj,
+        hourglass: 4,
+        questionsTotal: 10,
+        questions: 10,
+        seenSlots: {},
+        currentSlot: -1,
+        playingNight: false,
+        evidence: normalizeEvidence(caseObj),
+        evidenceFound: 0,
+        heardCount: {},
+        suspectStatements: {},
+        selectedSuspect: null,
+        marks: defaultMarks(),
+        activeTab: 'replay',
+        over: false,
+        phase: 'intro'
+      };
+
+      nbReset();
+      renderMarks();
+      renderHourglass();
+      renderQuestions();
+      buildSuspectList();
+
+      /* reset evidence board */
+      dom.evidenceBoard.innerHTML = '<div class="nl-evidence-empty">Nothing pinned yet — the snow keeps its secrets for now.</div>';
+      if (dom.evBadge) dom.evBadge.hidden = true;
+
+      /* reset dialogue */
+      dom.dialogue.innerHTML = '<div class="nl-dialogue-empty">Choose a resident. They will answer honestly… or not. Only you can weigh their words against the night.</div>';
+      var btns = dom.suspectList ? dom.suspectList.querySelectorAll('.nl-suspect-btn') : [];
+      for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', 'false');
+
+      dom.scrubber.value = '0';
+      dom.slotReadout.textContent = 'Press play, or drag the frosty hour hand.';
+      dom.resetView.hidden = true;
+      dom.accuseOpen.disabled = true;
+      selectTab('replay');
+      if (notebook) notebook.hidden = true;
+
+      showIntro();
+    }
+
+    /* --------------------------------------------------------------
+       Intro flow
+       -------------------------------------------------------------- */
+    function showIntro() {
+      var html = '<div class="nl-card" role="dialog" aria-modal="true" aria-labelledby="nl-intro-h">' +
+        '<h2 id="nl-intro-h">The Naughty List</h2>' +
+        '<p class="nl-flavor">— a gingerbread mystery —</p>' +
+        '<p class="nl-story">In the night, Santa&rsquo;s great gift sack vanished from the village square. By morning, only crumbs and cold footprints remained.</p>' +
+        '<p class="nl-story">Five residents swear on their sugar-glazed hearts they are innocent. One of them is not telling the truth.</p>' +
+        '<p class="nl-story">You have until the sleigh leaves at dawn. Watch the night, gather what the snow kept, weigh every word — then point at the right name.</p>' +
+        '<div class="nl-resolution-actions">' +
+        '<button type="button" class="nl-btn" id="nl-begin">&#128269; Begin the investigation</button>' +
+        '</div></div>';
+
+      var ov = openOverlay(html);
+      ov.setAttribute('data-sticky', 'true');
+      var begin = ov.querySelector('#nl-begin');
+      begin.addEventListener('click', function () {
+        Sound.unlock();
+        Sound.startMusic();
+        Sound.chime();
+        closeOverlay();
+        state.phase = 'investigation';
+        if (notebook) notebook.hidden = false;
+        updateAccuseAvailability();
+        announce('Investigation begun. Rewatch the night, examine the scene, or interrogate the residents.');
+      });
+    }
+
+    /* --------------------------------------------------------------
+       Wire static controls
+       -------------------------------------------------------------- */
+    function wireControls() {
+      dom.scrubber.addEventListener('input', function () {
+        if (state.playingNight) return;
+        scrubTo(parseInt(dom.scrubber.value, 10), 'scrub');
+      });
+
+      /* keyboard: arrow keys natively move range inputs; we add PageUp/Down
+         for slot jumping, free of charge */
+      dom.scrubber.addEventListener('keydown', function (ev) {
+        if (ev.key === 'PageDown') {
+          ev.preventDefault();
+          dom.scrubber.value = String(clamp(parseInt(dom.scrubber.value, 10) + 1, 0, 5));
+          scrubTo(parseInt(dom.scrubber.value, 10), 'scrub');
+        } else if (ev.key === 'PageUp') {
+          ev.preventDefault();
+          dom.scrubber.value = String(clamp(parseInt(dom.scrubber.value, 10) - 1, 0, 5));
+          scrubTo(parseInt(dom.scrubber.value, 10), 'scrub');
+        }
+      });
+
+      dom.playNight.addEventListener('click', function () {
+        playWholeNight();
+      });
+
+      dom.resetView.addEventListener('click', function () {
+        resetNightView();
+      });
+
+      dom.accuseOpen.addEventListener('click', function () {
+        openAccusePicker();
+      });
+
+      dom.soundBtn.addEventListener('click', function () {
+        Sound.unlock();
+        var m = !Sound.isMuted();
+        Sound.setMuted(m);
+        dom.soundBtn.setAttribute('aria-pressed', m ? 'true' : 'false');
+        dom.soundBtn.setAttribute('aria-label', m ? 'Unmute music and sound' : 'Mute music and sound');
+        dom.soundIcon.innerHTML = m ? '&#128263;' : '&#128266;';
+      });
+
+      /* any first gesture unlocks audio */
+      document.addEventListener('pointerdown', function unlockOnce() {
+        Sound.unlock();
+        document.removeEventListener('pointerdown', unlockOnce);
+      }, { once: true });
+
+      window.addEventListener('resize', function () {
+        recomputeAnchors();
+        if (state && state.activeTab === 'evidence' && !state.over) {
+          buildHotspots();
+        }
+      });
+    }
+
+    /* --------------------------------------------------------------
+       Debug hook — hidden, undocumented in the UI, used by tests:
+       window.__NL_DEBUG.forceSeed(n) regenerates with a fixed seed.
+       -------------------------------------------------------------- */
+    window.__NL_DEBUG = {
+      forceSeed: function (n) {
+        newCase(parseInt(n, 10) || 1);
+      },
+      state: function () { return state; },
+      accuse: function (id) {
+        if (state && !state.over) {
+          closeOverlay();
+          resolveAccusation(id);
+        }
+      },
+      begin: function () {
+        var b = el('nl-begin');
+        if (b) b.click();
+      },
+      thief: function () {
+        if (!state) return null;
+        var sol = state.caseObj && state.caseObj.solution;
+        return (sol && sol.thief) || state.caseObj.thief || null;
+      }
+    };
+
+    /* --------------------------------------------------------------
+       Go
+       -------------------------------------------------------------- */
+    ensureSceneLayers();
+    buildShell();
+    wireTabs();
+    wireControls();
+    recomputeAnchors();
+    newCase(randomSeed());
+
+    /* Late recompute once fonts/layout settle */
+    window.setTimeout(recomputeAnchors, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>

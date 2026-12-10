@@ -1,0 +1,10 @@
+# Verification screenshots & artifacts (not part of the site)
+*.png
+check-dom.py
+.nl-verify-tmp/
+
+# Keep the game itself:
+# index.html, engine-case.js, engine-case.test.js, game.js, skyline.html, README.md
+# and the design research docs
+!DESIGN-RESEARCH.md
+!SKYLINE-RESEARCH.md
