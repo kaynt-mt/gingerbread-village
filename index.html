@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="A cozy gingerbread village — a Factory Guildmas build.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8D%AA%3C/text%3E%3C/svg%3E">
 <title>Gingerbread Village — A Factory Guildmas build</title>
 <style>
   /* ============================================================
@@ -2009,6 +2010,162 @@
     border: 0;
   }
 
+  /* ---------- Watched / unwatched hour tick marks on the timeline ---------- */
+  .nl-hour-ticks {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 7px;
+    margin: 3px 0 0;
+  }
+
+  .nl-tick {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--icing);
+    background: linear-gradient(to bottom, #8d9cc9, #5a6a9e);
+    box-shadow: 0 1px 3px rgba(20, 12, 40, 0.4);
+  }
+
+  .nl-tick.nl-tick-watched {
+    background: radial-gradient(circle at 38% 32%, #fffdf2 0%, #ffd977 70%, #f0ad3d 100%);
+    border-color: #fff;
+    box-shadow: 0 0 6px 2px rgba(255, 217, 119, 0.6);
+  }
+
+  .nl-timeline-key {
+    margin: 0.15rem 0 0.4rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-warm);
+    font-style: italic;
+  }
+
+  /* ---------- Almanac observations bubble ---------- */
+  .nl-almanac-bubble {
+    margin: 0.7rem 0;
+    padding: 0.7rem 1rem;
+    border-radius: 4px 14px 14px 14px;
+    background: #fdf3e3;
+    border: 2px dashed var(--gingerbread-light);
+    font-size: 0.93rem;
+    font-style: italic;
+    color: var(--text-warm);
+    line-height: 1.5;
+  }
+
+  .nl-almanac-bubble .nl-almanac-tag {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-style: normal;
+    color: var(--gingerbread);
+    margin-bottom: 0.25rem;
+  }
+
+  /* ---------- Free-question badge ---------- */
+  .nl-free-badge {
+    display: inline-block;
+    margin-left: 0.45em;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--gumdrop-green);
+    color: var(--candy-white);
+  }
+
+  /* ---------- Accusation confirm bar ---------- */
+  .nl-confirm-bar {
+    margin: 0.8rem auto 0.2rem;
+    padding: 0.8rem 1rem;
+    max-width: 420px;
+    border-radius: 14px;
+    background: #fdeeee;
+    border: 2.5px solid var(--candy-red);
+    box-shadow: 0 4px 12px rgba(160, 31, 31, 0.25);
+  }
+
+  .nl-confirm-text {
+    margin: 0 0 0.6rem;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+
+  .nl-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .nl-btn-danger {
+    background: linear-gradient(to bottom, #b02020, #8d1818);
+    box-shadow: 0 4px 0 #5f0f0f, 0 6px 10px rgba(139, 69, 19, 0.3);
+  }
+
+  .nl-btn-danger:hover:not(:disabled) {
+    box-shadow: 0 6px 0 #5f0f0f, 0 8px 14px rgba(139, 69, 19, 0.32);
+  }
+
+  .nl-accuse-choice.nl-picked {
+    border-color: var(--candy-red);
+    background: #fdeeee;
+    box-shadow: 0 0 0 3px rgba(212, 43, 43, 0.25);
+  }
+
+  /* ---------- Village memory record ---------- */
+  .nl-village-memory {
+    margin: 0.6rem auto 0;
+    max-width: 640px;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--text-warm);
+    text-align: center;
+  }
+
+  .nl-memory-line {
+    margin: 0.4rem 0;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text-warm);
+  }
+
+  /* ---------- Bigger silhouette ---------- */
+  .nl-silhouette {
+    width: 44px;
+    height: 70px;
+  }
+
+  /* ---------- Sticky scene while investigating ---------- */
+  .village-scene.nl-sticky {
+    position: sticky;
+    top: 6px;
+    z-index: 40;
+  }
+
+  /* The sticky scene must never swallow the whole viewport: capped so the
+     scene AND the working controls share one screen — the point of pinning
+     it is to end scroll tennis, not to move it below the fold. */
+  @media (max-width: 720px) {
+    .village-scene.nl-sticky {
+      height: 33vh;
+      min-height: 210px;
+    }
+  }
+
+  @media (min-width: 721px) {
+    .village-scene.nl-sticky {
+      height: 38vh;
+      min-height: 240px;
+    }
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 720px) {
     .game-area {
@@ -2048,7 +2205,7 @@
 
     .nl-timeline-labels { font-size: 0.72rem; }
 
-    .nl-silhouette { width: 24px; height: 38px; }
+    .nl-silhouette { width: 32px; height: 51px; }
   }
 
   /* Notebook as collapsible bottom sheet on mobile */
@@ -2291,6 +2448,10 @@
           <div class="nl-suspect-marks">
             <h3 id="nl-nb-marks-h">My hunches <span style="font-weight:400;font-size:0.8rem;font-style:italic">(tap a name to cycle: clear &rarr; cleared &rarr; suspicious)</span></h3>
             <div class="nl-mark-row" id="nl-nb-marks" role="group" aria-labelledby="nl-nb-marks-h"></div>
+          </div>
+          <div class="nl-suspect-marks">
+            <h3 id="nl-nb-almanac-h">Village almanac <span style="font-weight:400;font-size:0.8rem;font-style:italic">(what you have observed about each resident)</span></h3>
+            <ul class="nl-note-list" id="nl-nb-almanac" aria-labelledby="nl-nb-almanac-h" style="max-height:180px"></ul>
           </div>
         </div>
       </div>
@@ -2787,6 +2948,7 @@
     var nbEvidence = el('nl-nb-evidence');
     var nbLog = el('nl-nb-log');
     var nbMarks = el('nl-nb-marks');
+    var nbAlmanac = el('nl-nb-almanac');
     var notebook = el('nl-notebook');
     var liveRegion = el('nl-live');
 
@@ -2825,6 +2987,82 @@
 
     function nbLogReplay(htmlText) {
       nbAdd(nbLog, htmlText);
+    }
+
+    /* --------------------------------------------------------------
+       Village memory — the consequence layer (design bible R17/R23).
+       Persists across cases in localStorage: what the village remembers
+       of the detective. Never blocks progress; it only makes the
+       village colder and the record visible.
+       -------------------------------------------------------------- */
+    var MEM_KEY = 'nl_memory_v1';
+
+    function loadMemory() {
+      var blank = { casesSolved: 0, casesPlayed: 0, falseAccusations: [], falselyAccused: {}, lastAccusedCorrectId: null };
+      try {
+        var raw = window.localStorage.getItem(MEM_KEY);
+        if (!raw) return blank;
+        var m = JSON.parse(raw);
+        if (!m || typeof m !== 'object') return blank;
+        return {
+          casesSolved: m.casesSolved | 0,
+          casesPlayed: m.casesPlayed | 0,
+          falseAccusations: Array.isArray(m.falseAccusations) ? m.falseAccusations : [],
+          falselyAccused: m.falselyAccused && typeof m.falselyAccused === 'object' ? m.falselyAccused : {},
+          lastAccusedCorrectId: m.lastAccusedCorrectId || null
+        };
+      } catch (e) {
+        return blank;
+      }
+    }
+
+    function saveMemory(mem) {
+      try {
+        window.localStorage.setItem(MEM_KEY, JSON.stringify(mem));
+      } catch (e) { /* private mode etc. — memory simply doesn't persist */ }
+    }
+
+    function memorySummary(mem) {
+      if (!mem.casesPlayed) return '';
+      var bits = [];
+      if (mem.casesSolved > 0) bits.push(mem.casesSolved === 1 ? '1 case solved' : mem.casesSolved + ' cases solved');
+      if (mem.falseAccusations.length > 0) {
+        bits.push(mem.falseAccusations.length + ' false accusation' + (mem.falseAccusations.length > 1 ? 's' : ''));
+      }
+      if (!bits.length) return 'The village watches you, still making up its mind.';
+      return 'The village remembers: ' + bits.join(', ') + '.';
+    }
+
+    /* What a detective standing in front of a resident would simply
+       notice: the fabric they wear, the size of their shoes, the snack
+       crumbs on their front. Complete, deterministic, honest.        */
+    function fabricLabel(f) {
+      return String(f || '').replace(/-/g, ' ');
+    }
+
+    function observationLine(r) {
+      var shoeNote = r.shoeSize >= 42 ? 'heavy boots, size ' + r.shoeSize
+        : r.shoeSize <= 30 ? 'small boots, size ' + r.shoeSize
+        : 'boots of size ' + r.shoeSize;
+      return 'wears ' + fabricLabel(r.fabric) +
+        '; you spot ' + shoeNote + ' by the door, and a dusting of ' + r.snack +
+        ' crumbs on their front';
+    }
+
+    function nbLogAlmanac(r) {
+      if (!nbAlmanac) return;
+      var existing = nbAlmanac.querySelector('[data-almanac="' + r.id + '"]');
+      if (existing) return;
+      var empty = nbAlmanac.querySelector('.nl-note-empty');
+      if (empty) empty.parentNode.removeChild(empty);
+      var li = document.createElement('li');
+      li.setAttribute('data-almanac', r.id);
+      li.innerHTML = '<strong>' + esc(r.name || titleCase(r.id)) + '</strong> — ' + esc(observationLine(r)) + '.';
+      nbAlmanac.appendChild(li);
+    }
+
+    function nbResetAlmanac() {
+      if (nbAlmanac) nbAlmanac.innerHTML = '<li class="nl-note-empty">No one observed yet — visit a resident and a good detective notices everything: their fabric, their boots, what crumbs they carry.</li>';
     }
 
     function renderMarks() {
@@ -2950,13 +3188,35 @@
         if (Array.isArray(v)) arr = v;
       }
       if (!arr) return [];
-      /* keep only displayable fields — NEVER leak veracity into the DOM */
-      var out = [];
+      /* keep only displayable fields — NEVER leak veracity into the DOM.
+         Tag-aware deal order: alibi/timeline statements surface before
+         opinions and flavor reactions, so every question buys information
+         rather than filler (the fixed deck order used to bury the alibis). */
+      var RANK = { 'alibi': 0, 'about-others': 1, 'opinion': 2, 'reaction': 3 };
+      var decorated = [];
       for (var j = 0; j < arr.length; j++) {
         var item = arr[j];
-        if (typeof item === 'string') out.push({ text: item });
-        else if (item && item.text) out.push({ text: String(item.text) });
+        var text = null;
+        var tags = [];
+        if (typeof item === 'string') text = item;
+        else if (item && item.text) {
+          text = String(item.text);
+          tags = Array.isArray(item.tags) ? item.tags : [];
+        }
+        if (text == null) continue;
+        var rank = 2;
+        for (var t = 0; t < tags.length; t++) {
+          var r = RANK[tags[t]];
+          if (r != null && r < rank) rank = r;
+        }
+        decorated.push({ text: text, rank: rank, idx: j });
       }
+      decorated.sort(function (a, b) {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        return a.idx - b.idx;
+      });
+      var out = [];
+      for (var k = 0; k < decorated.length; k++) out.push({ text: decorated[k].text });
       return out;
     }
 
@@ -2999,12 +3259,17 @@
             '</div>' +
             '<input type="range" class="nl-scrubber" id="nl-scrubber" min="0" max="5" step="1" value="0" list="nl-hours" aria-label="Night timeline scrubber, hours 21:00 to 02:00">' +
             '<datalist id="nl-hours"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>' +
+            '<div class="nl-hour-ticks" id="nl-hour-ticks" aria-hidden="true">' +
+              '<span class="nl-tick"></span><span class="nl-tick"></span><span class="nl-tick"></span><span class="nl-tick"></span><span class="nl-tick"></span><span class="nl-tick"></span>' +
+            '</div>' +
+            '<p class="nl-timeline-key" id="nl-timeline-key">a lit pip means you have watched that hour — a dark one remains buried in snow</p>' +
           '</div>' +
           '<div class="nl-slot-readout" id="nl-slot-readout">Press play, or drag the frosty hour hand.</div>' +
           '<div class="nl-replay-controls">' +
             '<button type="button" class="nl-btn" id="nl-play-night">&#9654;&#65039; Play the whole night</button>' +
             '<button type="button" class="nl-btn nl-btn-secondary nl-btn-small" id="nl-reset-view" hidden>Snuff the candles (reset view)</button>' +
           '</div>' +
+          '<p class="nl-village-memory" id="nl-village-memory"></p>' +
         '</div>' +
 
         '<div class="nl-panel" role="tabpanel" id="nl-panel-evidence" aria-labelledby="nl-tab-evidence" tabindex="0" hidden>' +
@@ -3052,6 +3317,8 @@
       dom.suspectList = el('nl-suspect-list');
       dom.dialogue = el('nl-dialogue');
       dom.accuseOpen = el('nl-accuse-open');
+      dom.hourTicks = el('nl-hour-ticks');
+      dom.villageMemory = el('nl-village-memory');
     }
 
     /* --------------------------------------------------------------
@@ -3102,6 +3369,15 @@
           dom.resetView.hidden = false;
         }
       }
+      updateStickyScene();
+    }
+
+    /* While investigating, the scene follows the player down the page —
+       no more scroll tennis between the village and the controls. */
+    function updateStickyScene() {
+      if (!scene) return;
+      if (state && state.phase === 'investigation' && !state.over) scene.classList.add('nl-sticky');
+      else scene.classList.remove('nl-sticky');
     }
 
     function wireTabs() {
@@ -3139,6 +3415,33 @@
       html += '<span>' + left + ' of ' + total + ' hour' + (left === 1 ? '' : 's') + ' left</span>';
       dom.hourglass.innerHTML = html;
       dom.hourglass.setAttribute('aria-label', 'Frosty hourglass: ' + left + ' of ' + total + ' charges remaining');
+      renderHourTicks();
+    }
+
+    /* Watched/unwatched hour pips under the timeline — the holes in the
+       night must be visible, never hidden (a known hole is fair play). */
+    function renderHourTicks() {
+      if (!dom.hourTicks || !state) return;
+      var ticks = dom.hourTicks.querySelectorAll('.nl-tick');
+      for (var s = 0; s < ticks.length; s++) {
+        if (state.seenSlots && state.seenSlots[s]) ticks[s].classList.add('nl-tick-watched');
+        else ticks[s].classList.remove('nl-tick-watched');
+      }
+    }
+
+    function unseenHoursText() {
+      var missing = [];
+      for (var s = 0; s <= 5; s++) {
+        if (!state.seenSlots[s]) missing.push(HOURS[s]);
+      }
+      return missing;
+    }
+
+    function renderVillageMemory() {
+      if (!dom.villageMemory || !state || !state.mem) return;
+      var txt = memorySummary(state.mem);
+      dom.villageMemory.textContent = txt;
+      dom.villageMemory.hidden = !txt;
     }
 
     function renderQuestions() {
@@ -3273,7 +3576,9 @@
       }
       var n = parseInt(target, 10);
       if (!isNaN(n) && houseCenters[n]) {
-        return { x: houseCenters[n].x, y: clamp(houseCenters[n].y - 1, 20, 92) };
+        /* spawn clearly in front of the door — below the house base — so
+           the dark figure never overlaps the facade it emerges from */
+        return { x: houseCenters[n].x, y: clamp(houseCenters[n].y + 5, 20, 95) };
       }
       var houseM = /house\s*(\d)/.exec(key);
       if (houseM && houseCenters[houseM[1]]) {
@@ -3311,10 +3616,10 @@
       wrap.style.left = '0';
       wrap.style.top = '0';
 
-      var x0 = (from.x / 100) * sr.width - 17;
-      var y0 = (from.y / 100) * sr.height - 54;
-      var x1 = (to.x / 100) * sr.width - 17;
-      var y1 = (to.y / 100) * sr.height - 54;
+      var x0 = (from.x / 100) * sr.width - 22;
+      var y0 = (from.y / 100) * sr.height - 70;
+      var x1 = (to.x / 100) * sr.width - 22;
+      var y1 = (to.y / 100) * sr.height - 70;
 
       wrap.style.opacity = '0';
       wrap.style.transform = 'translate3d(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px,0)';
@@ -3398,9 +3703,9 @@
 
     function playWholeNight() {
       if (state.playingNight || state.over) return;
-      /* Plan: visit each unseen slot we can afford, in order. Once the
-         hourglass is spent, fall back to a free recap of the hours the
-         player already paid for — rewatching is always free. */
+      /* The button says "the whole night" and means it: the hourglass
+         attempts every unseen hour in order, spending a charge on each,
+         until the charges run dry. Rewatching paid-for hours is free. */
       var queue = [];
       var seen = [];
       for (var s = 0; s <= 5; s++) {
@@ -3433,6 +3738,16 @@
         if (!state.playingNight) return;
         if (i >= queue.length) {
           stopPlay();
+          /* Honest epilogue: the player must KNOW which hours of the
+             night nobody witnessed — a hidden hole is unfair play. */
+          var missing = unseenHoursText();
+          if (missing.length) {
+            dom.slotReadout.innerHTML = 'The hourglass showed <strong>' + (6 - missing.length) +
+              ' of 6 hours</strong>. <strong>' + missing.join(', ') + '</strong> remain' +
+              (missing.length === 1 ? 's' : '') + ' unwitnessed — what happened then, the snow keeps to itself.';
+          } else {
+            dom.slotReadout.innerHTML = 'You have witnessed the whole night, hour by hour. Nothing is hidden from you now.';
+          }
           return;
         }
         var slot = queue[i];
@@ -3587,6 +3902,47 @@
       }
     }
 
+    /* Cold-open lines: the village remembers false accusations. A falsely
+       accused resident greets the detective with hurt instead of warmth —
+       the emotional engine of consequence, at its cheapest and sharpest. */
+    function coldOpenLine(r) {
+      if (r.id === 'greta') {
+        return 'Greta does not offer you a sample today. &ldquo;You stood in this bakery and called me a thief. Ask what you must, detective.&rdquo;';
+      }
+      if (r.id === 'noel') {
+        return 'Noel&rsquo;s eyes stay on his wood shavings. &ldquo;You pointed at me once. These old hands shook for a week. Say what you came to say.&rdquo;';
+      }
+      if (r.id === 'carol') {
+        return 'Carol receives you in glacial silence — for her, a performance. &ldquo;The detective who accused ME. Do hurry. I have nowhere to be, thanks to the whispers.&rdquo;';
+      }
+      if (r.id === 'frost') {
+        return 'Frost does not rise. &ldquo;You already decided I was guilty once. What do you want.&rdquo;';
+      }
+      return 'Tim shrinks behind his door. &ldquo;You said it was me last time. Everyone still stares at me in the lane. What do you want NOW?&rdquo;';
+    }
+
+    function warmOpenLine(r, thanked) {
+      var base;
+      if (r.id === 'greta') base = 'Greta wipes flour from her hands and waves you in. &ldquo;Detective! Sit, sit — the kettle&rsquo;s just on.';
+      else if (r.id === 'noel') base = 'Noel sets down a half-carved wooden duck. &ldquo;Ah, detective. Come in out of the cold.';
+      else if (r.id === 'carol') base = 'Carol sweeps the door wide as a stage curtain. &ldquo;The DETECTIVE graces my humble doorway!';
+      else if (r.id === 'frost') base = 'Frost grunts, which for him is a warm welcome. &ldquo;Detective. Mind the boots.';
+      else base = 'Tim peeks out, eyes wide. &ldquo;A real detective! In MY house!';
+      if (thanked) {
+        return base + ' The village still talks of how you caught the thief — thank you.&rdquo;';
+      }
+      return base + '&rdquo;';
+    }
+
+    function isFreeQuestion(id) {
+      return (state.heardCount[id] || 0) === 0;
+    }
+
+    function askCostNote(id) {
+      if (isFreeQuestion(id)) return '<span class="nl-free-badge">free — the first question never costs</span>';
+      return '<span style="font-weight:400;font-size:0.85em">(' + state.questions + ' left)</span>';
+    }
+
     function selectSuspect(id) {
       if (state.over) return;
       var r = residentById(id);
@@ -3621,6 +3977,24 @@
         html += '<div class="nl-dialogue-empty">' + esc(r.name || 'They') + ' only wring their hands and say nothing of use.</div>';
       }
 
+      /* the greeting: the village remembers. Cold if falsely accused in a
+         past case, warm otherwise, grateful after a correct accusation. */
+      if (heard === 0 && state.mem) {
+        var coldCount = state.mem.falselyAccused[id] || 0;
+        if (coldCount > 0) {
+          html += '<div class="nl-statement-bubble">' +
+            '<span class="nl-statement-n">' + esc(r.name || titleCase(id)) + ' remembers</span>' +
+            '<span class="nl-stmt-text">' + coldOpenLine(r) + '</span>' +
+            '</div>';
+        } else {
+          var thanked = state.mem.lastAccusedCorrectId && state.mem.lastAccusedCorrectId !== id && state.mem.casesSolved > 0;
+          html += '<div class="nl-statement-bubble">' +
+            '<span class="nl-statement-n">' + esc(r.name || titleCase(id)) + ' greets you</span>' +
+            '<span class="nl-stmt-text">' + warmOpenLine(r, thanked) + '</span>' +
+            '</div>';
+        }
+      }
+
       /* re-render every statement already heard so revisiting a resident
          never loses the thread of the conversation */
       var nameLabel = r.name || titleCase(id);
@@ -3643,8 +4017,8 @@
 
       html += '<div class="nl-dialogue-actions">';
       if (stmts.length && heard < stmts.length) {
-        if (state.questions > 0) {
-          html += '<button type="button" class="nl-btn" id="nl-ask-btn">Ask a question <span style="font-weight:400;font-size:0.85em">(' + state.questions + ' left)</span></button>';
+        if (isFreeQuestion(id) || state.questions > 0) {
+          html += '<button type="button" class="nl-btn" id="nl-ask-btn">Ask a question ' + askCostNote(id) + '</button>';
         } else {
           html += '<p class="nl-hint-line">Your voice is spent — no questions remain tonight.</p>';
         }
@@ -3661,15 +4035,77 @@
       }
     }
 
+    /* On the FIRST interrogation of a resident, the detective simply
+       observes them: fabric, boots, crumbs. This is what makes the scene
+       evidence usable — the clue-to-resident mapping is diegetically
+       learned, and always complete for anyone you actually visit.     */
+    function autoObserve(id) {
+      if (state.observed[id]) return;
+      state.observed[id] = true;
+      var r = residentById(id);
+      if (!r) return;
+      nbLogAlmanac(r);
+
+      /* pin the observation into the dialogue, right after the greeting */
+      var note = document.createElement('div');
+      note.className = 'nl-almanac-bubble';
+      note.innerHTML = '<span class="nl-almanac-tag">&#128065;&#65039; noted in your almanac</span>' +
+        'Up close, you observe: ' + esc(r.name || titleCase(id)) + ' ' + esc(observationLine(r)) + '.';
+      var head = dom.dialogue.querySelector('.nl-dialogue-head');
+      if (head && head.nextSibling) {
+        dom.dialogue.insertBefore(note, head.nextSibling);
+      } else {
+        dom.dialogue.appendChild(note);
+      }
+      announce('You observe ' + (r.name || 'the resident') + ': ' + observationLine(r) + '.');
+    }
+
+    /* A question charge must only ever be consumed when a question is
+       genuinely asked AND its answer delivered. Clicking mid-typewriter
+       completes the current answer instantly — it never eats a charge. */
+    function finishTypewriter() {
+      if (!typeTimer) return false;
+      window.clearInterval(typeTimer);
+      typeTimer = 0;
+      var caret = dom.dialogue.querySelector('.nl-type-caret');
+      if (caret) {
+        caret.classList.remove('nl-type-caret');
+        var full = caret.getAttribute('data-full-text');
+        if (full != null) caret.textContent = full;
+      }
+      return true;
+    }
+
     function askQuestion(id) {
-      if (state.over || state.questions <= 0) return;
+      if (state.over) return;
+
+      /* If an answer is still being typed, this click completes it — and
+         is NOT a new question. No charge moves, no statement is skipped. */
+      if (typeTimer) {
+        finishTypewriter();
+        afterAsk(id);
+        return;
+      }
+
+      var free = isFreeQuestion(id);
+      if (!free && state.questions <= 0) return;
+
       var stmts = state.suspectStatements[id] || statementsFor(state.caseObj, id);
+      state.suspectStatements[id] = stmts;
       var heard = state.heardCount[id] || 0;
       if (heard >= stmts.length) return;
 
-      state.questions -= 1;
+      /* first interrogation of this resident — the detective observes
+         them up close, and the almanac records it (once, permanently) */
+      autoObserve(id);
+
+      if (!free) {
+        state.questions -= 1;
+        renderQuestions();
+      } else {
+        state.freeQuestionsUsed[id] = true;
+      }
       state.heardCount[id] = heard + 1;
-      renderQuestions();
       Sound.paper();
 
       var stmt = stmts[heard];
@@ -3691,28 +4127,16 @@
 
       nbLogStatement(r.name || titleCase(id), stmt.text);
       announce((r.name || 'The resident') + ' says: ' + stmt.text);
+      updateAccuseAvailability();
 
       if (reduceMotion) {
         textEl.textContent = stmt.text;
         afterAsk(id);
       } else {
-        /* typewriter — if a previous statement is still typing (the player
-           clicked fast), finish it instantly before starting this one */
-        if (typeTimer) {
-          window.clearInterval(typeTimer);
-          typeTimer = 0;
-          var orphan = dom.dialogue.querySelector('.nl-type-caret');
-          if (orphan) {
-            orphan.classList.remove('nl-type-caret');
-            var orphanBubble = orphan.closest ? orphan.closest('.nl-statement-bubble') : null;
-            if (orphanBubble) {
-              var idx = Array.prototype.indexOf.call(dom.dialogue.querySelectorAll('.nl-statement-bubble'), orphanBubble);
-              var prevStmts = state.suspectStatements[id] || [];
-              if (idx >= 0 && prevStmts[idx]) orphan.textContent = prevStmts[idx].text;
-            }
-          }
-        }
         textEl.classList.add('nl-type-caret');
+        /* the full text rides on the element itself so a fast click can
+           always complete it faithfully — no indexing guesswork */
+        textEl.setAttribute('data-full-text', stmt.text);
         var full = stmt.text;
         var pos = 0;
         typeTimer = window.setInterval(function () {
@@ -3722,6 +4146,7 @@
             window.clearInterval(typeTimer);
             typeTimer = 0;
             textEl.classList.remove('nl-type-caret');
+            textEl.removeAttribute('data-full-text');
             afterAsk(id);
           }
         }, 24);
@@ -3736,7 +4161,7 @@
       if (!actions) return;
       if (heard >= stmts.length) {
         actions.innerHTML = '<p class="nl-hint-line">' + esc(residentName(id)) + ' has nothing more to add.</p>';
-      } else if (state.questions <= 0) {
+      } else if (!isFreeQuestion(id) && state.questions <= 0) {
         actions.innerHTML = '<p class="nl-hint-line">Your voice is spent — no questions remain tonight.</p>';
       } else {
         actions.innerHTML = '';
@@ -3744,7 +4169,7 @@
         btn.type = 'button';
         btn.className = 'nl-btn';
         btn.id = 'nl-ask-btn';
-        btn.innerHTML = 'Ask a question <span style="font-weight:400;font-size:0.85em">(' + state.questions + ' left)</span>';
+        btn.innerHTML = 'Ask a question ' + askCostNote(id);
         btn.addEventListener('click', function () { askQuestion(id); });
         actions.appendChild(btn);
       }
@@ -3755,11 +4180,16 @@
        -------------------------------------------------------------- */
     function updateAccuseAvailability() {
       /* The player may accuse once they've done *something* — at least one
-         clue or one hour watched or one question asked. */
+         clue, one hour watched, or one question asked (free ones count:
+         the investigation genuinely started). */
+      var askedAny = false;
+      for (var k in state.heardCount) {
+        if (state.heardCount.hasOwnProperty(k) && state.heardCount[k] > 0) { askedAny = true; break; }
+      }
       var didSomething =
         state.evidenceFound > 0 ||
         state.hourglass < 4 ||
-        state.questions < state.questionsTotal;
+        askedAny;
       dom.accuseOpen.disabled = !didSomething || state.over;
     }
 
@@ -3863,11 +4293,43 @@
         closeOverlay();
       });
 
+      /* Two-step accusation: tapping a name opens a deliberate confirm
+         bar — the one-shot accusation can never be a fat-fingered tap. */
+      function openConfirm(accusedId, btn) {
+        var old = ov.querySelector('.nl-confirm-bar');
+        if (old) old.parentNode.removeChild(old);
+        var allChoices = ov.querySelectorAll('.nl-accuse-choice');
+        for (var c = 0; c < allChoices.length; c++) allChoices[c].classList.remove('nl-picked');
+        if (btn) btn.classList.add('nl-picked');
+
+        var name = residentName(accusedId);
+        var bar = document.createElement('div');
+        bar.className = 'nl-confirm-bar';
+        bar.innerHTML =
+          '<p class="nl-confirm-text">This is your only accusation — there is no taking it back. Point at ' + esc(name) + '?</p>' +
+          '<div class="nl-confirm-actions">' +
+            '<button type="button" class="nl-btn nl-btn-danger" id="nl-accuse-yes">Yes — accuse ' + esc(name) + '</button>' +
+            '<button type="button" class="nl-btn nl-btn-ghost nl-btn-small" id="nl-accuse-no">Not yet</button>' +
+          '</div>';
+        ov.querySelector('.nl-card').appendChild(bar);
+
+        bar.querySelector('#nl-accuse-yes').addEventListener('click', function () {
+          resolveAccusation(accusedId);
+        });
+        bar.querySelector('#nl-accuse-no').addEventListener('click', function () {
+          if (bar.parentNode) bar.parentNode.removeChild(bar);
+          if (btn) btn.classList.remove('nl-picked');
+        });
+        try { bar.querySelector('#nl-accuse-yes').focus(); } catch (e) { /* ignore */ }
+      }
+
       var choices = ov.querySelectorAll('.nl-accuse-choice');
       for (var j = 0; j < choices.length; j++) {
-        choices[j].addEventListener('click', function () {
-          resolveAccusation(this.getAttribute('data-accuse'));
-        });
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            openConfirm(this.getAttribute('data-accuse'), this);
+          });
+        })(choices[j]);
       }
     }
 
@@ -3882,6 +4344,7 @@
       stopPlay();
       hideHotspots(false);
       Sound.stopMusic();
+      updateStickyScene();
 
       var thief = thiefId();
       var correct = accusedId && thief && accusedId === thief;
@@ -3902,6 +4365,12 @@
       var thiefName = residentName(thief);
       var thiefRes = residentById(thief);
 
+      /* honest epilogue: if part of the night was never witnessed, the
+         case file says so plainly — the deduction never secretly required
+         what the player could not see */
+      var unseen = unseenHoursText();
+      var theftWasUnseen = unseen.indexOf(HOURS[sol.theftSlot]) !== -1;
+
       var html = '<div class="nl-card" role="dialog" aria-modal="true" aria-labelledby="nl-res-h">';
       if (correct) {
         html += '<div class="nl-resolution-mood" aria-hidden="true">&#10052;&#65039;</div>' +
@@ -3913,6 +4382,14 @@
           '<h2 id="nl-res-h">' + esc(accusedName) + '&rsquo;s eyes fill with hurt</h2>' +
           '<p class="nl-story">&ldquo;You truly think it was me?&rdquo; — the words land heavier than any snowfall. Behind the crowd, a small satisfied shadow slips away toward the lanes: <strong>' + esc(thiefName) + '</strong>, uncaught tonight.</p>' +
           '<p class="nl-story"><em>The sleigh leaves at dawn with empty space aboard. Yet even now, the truth is written plain in what the night showed — here is what was missed.</em></p>';
+      }
+
+      if (theftWasUnseen) {
+        html += '<p class="nl-memory-line">&#9203; You never witnessed the hour of <strong>' + esc(HOURS[sol.theftSlot]) +
+          '</strong> — the theft itself happened inside that blind spot. Even so, the scene evidence told the whole story: the clues at the square point to exactly one resident, seen or unseen.</p>';
+      } else if (unseen.length) {
+        html += '<p class="nl-memory-line">&#9203; The hours ' + esc(unseen.join(', ')) +
+          ' remained unwitnessed — but the theft happened at ' + esc(HOURS[sol.theftSlot]) + ', an hour you did watch.</p>';
       }
 
       if (chain && chain.length) {
@@ -3936,6 +4413,26 @@
             esc(whoName ? whoName + ' also lied that night — but only to hide something innocent: ' : 'Someone else also lied that night — but only to hide something innocent: ') +
             esc(hText) + '</div>';
         }
+      }
+
+      /* the village remembers — record this outcome permanently */
+      state.mem.casesPlayed += 1;
+      if (correct) {
+        state.mem.casesSolved += 1;
+        state.mem.lastAccusedCorrectId = accusedId;
+      } else {
+        state.mem.falseAccusations.push(accusedId);
+        state.mem.falselyAccused[accusedId] = (state.mem.falselyAccused[accusedId] || 0) + 1;
+        state.mem.lastAccusedCorrectId = null;
+      }
+      saveMemory(state.mem);
+
+      if (!correct) {
+        html += '<p class="nl-memory-line">&#128214; The village will remember this. ' +
+          esc(accusedName) + ' will remember it most of all &mdash; and will not greet you warmly again.</p>';
+      } else if (state.mem.casesSolved > 1) {
+        html += '<p class="nl-memory-line">&#128214; ' + state.mem.casesSolved +
+          ' cases solved — the village speaks your name with warmth now.</p>';
       }
 
       html += '<div class="nl-resolution-actions">' +
@@ -4026,10 +4523,10 @@
       wrap.innerHTML = '<div class="nl-sil-body"></div><div class="nl-sil-scarf"></div>';
       wrap.style.left = '0';
       wrap.style.top = '0';
-      var x0 = (from.x / 100) * sr.width - 17;
-      var y0 = (from.y / 100) * sr.height - 54;
-      var x1 = (to.x / 100) * sr.width - 17;
-      var y1 = (to.y / 100) * sr.height - 54;
+      var x0 = (from.x / 100) * sr.width - 22;
+      var y0 = (from.y / 100) * sr.height - 70;
+      var x1 = (to.x / 100) * sr.width - 22;
+      var y1 = (to.y / 100) * sr.height - 70;
       wrap.style.transform = 'translate3d(' + x0.toFixed(1) + 'px,' + y0.toFixed(1) + 'px,0)';
       silLayer.appendChild(wrap);
 
@@ -4091,6 +4588,8 @@
         hourglass: 4,
         questionsTotal: 10,
         questions: 10,
+        freeQuestionsUsed: {},
+        observed: {},
         seenSlots: {},
         currentSlot: -1,
         playingNight: false,
@@ -4102,13 +4601,16 @@
         marks: defaultMarks(),
         activeTab: 'replay',
         over: false,
-        phase: 'intro'
+        phase: 'intro',
+        mem: loadMemory()
       };
 
       nbReset();
+      nbResetAlmanac();
       renderMarks();
       renderHourglass();
       renderQuestions();
+      renderVillageMemory();
       buildSuspectList();
 
       /* reset evidence board */
@@ -4155,6 +4657,7 @@
         state.phase = 'investigation';
         if (notebook) notebook.hidden = false;
         updateAccuseAvailability();
+        updateStickyScene();
         announce('Investigation begun. Rewatch the night, examine the scene, or interrogate the residents.');
       });
     }
@@ -4184,6 +4687,18 @@
 
       dom.playNight.addEventListener('click', function () {
         playWholeNight();
+        /* watching happens IN the scene — bring it back into view if the
+           player has scrolled past it, ending the scroll tennis */
+        if (scene && !state.over) {
+          window.setTimeout(function () {
+            try {
+              var r = scene.getBoundingClientRect();
+              if (r.bottom < 0 || r.top > window.innerHeight * 0.7) {
+                scene.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+              }
+            } catch (e) { /* ignore */ }
+          }, 60);
+        }
       });
 
       dom.resetView.addEventListener('click', function () {

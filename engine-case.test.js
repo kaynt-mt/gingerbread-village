@@ -215,6 +215,26 @@ generated.forEach(function (c) {
 check(countOk === countTotal, 'every resident has 3-5 statements (' + countOk + '/' + countTotal + ')');
 
 /* ------------------------------------------------------------------ *
+ * Test 6b: R13 — herring lie window never intersects thief out-slots
+ * ------------------------------------------------------------------ */
+
+var r13Violations = 0;
+generated.forEach(function (c) {
+  var thiefRes = null;
+  ENGINE.RESIDENTS.forEach(function (r) { if (r.id === c.thief) thiefRes = r; });
+  var outSlots = [];
+  for (var s = 0; s < 6; s++) {
+    if (c.timeline[s][thiefRes.house].state === 'out') outSlots.push(s);
+  }
+  var hs = c.herringSecret;
+  for (var x = hs.coverA; x <= hs.coverB; x++) {
+    if (outSlots.indexOf(x) !== -1) { r13Violations++; break; }
+  }
+});
+check(r13Violations === 0, 'R13: herring lie never intersects thief out-slots in any of ' +
+  generated.length + ' cases (' + r13Violations + ' violations)');
+
+/* ------------------------------------------------------------------ *
  * Test 7: daily case determinism
  * ------------------------------------------------------------------ */
 

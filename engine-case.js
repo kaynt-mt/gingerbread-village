@@ -1013,6 +1013,25 @@
       }
     }
 
+    /* --- R13: the herring's innocent lie must never intersect the thief's
+       out-slots (theft window + escort slots) — an innocent lie about the
+       theft hour is replay-indistinguishable from the thief's own lie --- */
+    if (herring && thief && caseObj.herringSecret &&
+        Array.isArray(caseObj.timeline) && caseObj.timeline.length === SLOT_COUNT) {
+      var thiefOutList = [];
+      for (var rs = 0; rs < SLOT_COUNT; rs++) {
+        if (isOut(caseObj.timeline[rs][thief.house])) thiefOutList.push(rs);
+      }
+      var hA = caseObj.herringSecret.coverA;
+      var hB = caseObj.herringSecret.coverB != null ? caseObj.herringSecret.coverB : hA;
+      for (var hs = hA; hs <= hB; hs++) {
+        if (thiefOutList.indexOf(hs) !== -1) {
+          problems.push('herring lie window [' + hA + ',' + hB + '] overlaps thief out-slot ' + hs + ' (R13)');
+          break;
+        }
+      }
+    }
+
     /* --- thief lie contradicts observable facts --- */
     if (thief && theftSlot >= 0 && Array.isArray(caseObj.timeline) && caseObj.timeline.length === SLOT_COUNT) {
       var theftCell = caseObj.timeline[theftSlot][thief.house];
@@ -1138,6 +1157,40 @@
     } else {
       herringSlots = evInfo.slots;
       herringOutings = evInfo.outings;
+    }
+    /* R13 — the herring's secret outing must never overlap the thief's
+       own out-slots: an innocent lie about the theft hour is replay-
+       indistinguishable from the thief's lie about it. Non-bell secrets
+       have fixed slot pairs, so when a collision would occur the secret
+       outing is shifted sideways to the nearest clear window, keeping the
+       same shape (length) and location. The evidence table above is laid
+       out so a clear window always exists for any 1-2 slot excursion. */
+    if (slotOverlaps(herringSlots, outSlots)) {
+      var outingLen = herringSlots.length;
+      var candidates = [];
+      var c, ci;
+      for (c = 0; c + outingLen - 1 < SLOT_COUNT; c++) {
+        var win = [];
+        for (ci = 0; ci < outingLen; ci++) win.push(c + ci);
+        candidates.push(win);
+      }
+      candidates.sort(function (a, b) {
+        var da = Math.abs(a[0] - herringSlots[0]);
+        var db = Math.abs(b[0] - herringSlots[0]);
+        if (da !== db) return da - db;
+        return a[0] - b[0];
+      });
+      var shifted = null;
+      for (ci = 0; ci < candidates.length; ci++) {
+        if (!slotOverlaps(candidates[ci], outSlots)) {
+          shifted = candidates[ci];
+          break;
+        }
+      }
+      if (shifted) {
+        herringSlots = shifted;
+        herringOutings = [{ from: shifted[0], to: shifted[shifted.length - 1], loc: herringOutings[0].loc }];
+      }
     }
     var herringCoverA = herringSlots[0];
     var herringCoverB = herringSlots[herringSlots.length - 1];
